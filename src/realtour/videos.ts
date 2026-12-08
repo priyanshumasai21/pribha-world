@@ -25,7 +25,14 @@ export type PlaceKey =
   | 'busan'
   | 'haeundae'
   | 'busan-sea'
-  | 'jeju';
+  | 'jeju'
+  | 'bukchon'
+  | 'hanriver'
+  | 'banpo'
+  | 'hongdae'
+  | 'gamcheon'
+  | 'olle'
+  | 'haenyeo';
 
 export const PLACE_NAMES: Record<PlaceKey, string> = {
   seoul: 'Seoul',
@@ -39,6 +46,13 @@ export const PLACE_NAMES: Record<PlaceKey, string> = {
   haeundae: 'Haeundae Beach',
   'busan-sea': 'Busan’s sea',
   jeju: 'Jeju Island',
+  bukchon: 'Bukchon Hanok Village',
+  hanriver: 'Han River',
+  banpo: 'Banpo Bridge',
+  hongdae: 'Hongdae',
+  gamcheon: 'Gamcheon Culture Village',
+  olle: 'Jeju Olle Trail',
+  haenyeo: 'Jeju haenyeo divers',
 };
 
 export const BUILTIN_VIDEOS: TourVideo[] = [

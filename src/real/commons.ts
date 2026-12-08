@@ -129,3 +129,30 @@ export function photosNear(key: string, lat: number, lon: number): Promise<RealP
 }
 
 export { haversine };
+
+/** Rooftop / aerial / summit photo spheres: titles that suggest a high viewpoint. */
+export const AERIAL = /aerial|drone|rooftop|roof|observ|tower|peak|summit|mountain|bird|sky|view|top|above|hill|전망|타워|산/i;
+
+/** Real (flat) photographs for the landing screen background, with credits. */
+export async function featuredPhotos(lat: number, lon: number): Promise<RealPhoto[]> {
+  const params = new URLSearchParams({
+    action: 'query', format: 'json', origin: '*', generator: 'geosearch', ggscoord: `${lat}|${lon}`, ggsradius: '1500',
+    ggsnamespace: '6', ggslimit: '200', prop: 'imageinfo|coordinates', iiprop: 'url|size|extmetadata', iiurlwidth: '1920',
+    iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl',
+  });
+  const res = await fetch(`${API}?${params}`);
+  if (!res.ok) throw new Error('commons');
+  const json = (await res.json()) as { query?: { pages?: Record<string, CommonsPage> } };
+  return Object.values(json.query?.pages ?? {})
+    .map((p) => ({ p, ii: p.imageinfo?.[0] }))
+    .filter(({ p, ii }) => ii && ii.width >= 2400 && ii.width / ii.height > 1.3 && ii.width / ii.height < 1.9 && /\.jpe?g$/i.test(p.title))
+    .slice(0, 8)
+    .map(({ p, ii }) => {
+      const m = ii!.extmetadata ?? {};
+      return {
+        id: `f-${p.pageid}`, title: p.title.replace(/^File:/, '').replace(/\.[^.]+$/, ''), url: ii!.thumburl ?? ii!.url, thumb: ii!.thumburl ?? ii!.url,
+        width: ii!.width, height: ii!.height, lat, lon, distance: 0, artist: stripHtml(m.Artist?.value ?? 'Unknown'),
+        license: stripHtml(m.LicenseShortName?.value ?? ''), licenseUrl: m.LicenseUrl?.value ?? ii!.descriptionurl, pageUrl: ii!.descriptionurl, source: 'commons' as const,
+      };
+    });
+}

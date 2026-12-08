@@ -40,7 +40,7 @@ export function StreetView({ destId, spot }: { destId: string; spot: number }) {
   const apiKey = useWorld((s) => s.apiKey);
   const openViewer = usePanos((s) => s.openViewer);
   const dest = TOURS.flatMap((t) => t.destinations).find((d) => d.id === destId)!;
-  const s = dest.streetViewSpots[spot] ?? dest.streetViewSpots[0];
+  const s = dest.streetSpots[spot] ?? dest.streetSpots[0];
   const box = useRef<HTMLDivElement>(null);
   const pano = useRef<google.maps.StreetViewPanorama | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>(apiKey ? 'loading' : 'error');
@@ -129,7 +129,7 @@ export function StreetView({ destId, spot }: { destId: string; spot: number }) {
       </div>
       <div className="absolute inset-x-0 bottom-0 flex justify-center p-3 pb-[max(28px,env(safe-area-inset-bottom))]">
         <div className="glass-dark no-scrollbar flex max-w-full gap-1 overflow-x-auto rounded-2xl p-1.5">
-          {dest.streetViewSpots.map((v, i) => (
+          {dest.streetSpots.map((v: { label: string }, i: number) => (
             <button
               key={v.label}
               onClick={() => openViewer({ kind: 'street', destId, spot: i })}

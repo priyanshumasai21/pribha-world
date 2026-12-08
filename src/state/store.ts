@@ -1,134 +1,48 @@
 import { create } from 'zustand';
-import type { LightingId } from '../engine/lighting';
 
-export type Screen = 'landing' | 'explore';
-export type MoveMode = 'walk' | 'drone';
-export type TilesStatus = 'off' | 'loading' | 'ready' | 'error';
-export type CameraCommand = { kind: 'aerial' | 'street'; token: number };
-
-const KEY_STORAGE = 'pribha.mapsKey';
-
-function readStoredKey(): string {
+/** App-wide keys and settings. Keys from .env always win; others are saved in this browser only. */
+const read = (k: string) => {
   try {
-    return localStorage.getItem(KEY_STORAGE) ?? '';
+    return localStorage.getItem(`pribha.${k}`) ?? '';
   } catch {
     return '';
   }
-}
+};
+const write = (k: string, v: string) => {
+  try {
+    if (v) localStorage.setItem(`pribha.${k}`, v);
+    else localStorage.removeItem(`pribha.${k}`);
+  } catch {
+    /* storage unavailable */
+  }
+};
 
-const envKey = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined)?.trim() ?? '';
+const envGoogle = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined)?.trim() ?? '';
+const envFreesound = (import.meta.env.VITE_FREESOUND_API_KEY as string | undefined)?.trim() ?? '';
 
 interface WorldState {
-  screen: Screen;
-  tourId: string;
-  destIndex: number;
-  mode: MoveMode;
-  lighting: LightingId;
-  /** Google Maps key: .env first, then one pasted on the landing screen. */
+  /** Google key: Street View (Maps JavaScript API) + YouTube search (YouTube Data API v3). */
   apiKey: string;
   keySource: 'env' | 'local' | 'none';
-  tilesStatus: TilesStatus;
-  tilesError: string;
-  /** When true the scene uses the stylized fallback even if a key exists. */
-  forceFallback: boolean;
-  fading: boolean;
-  camera: CameraCommand;
-
-  enter: (tourId: string) => void;
-  goHome: () => void;
-  teleport: (index: number) => void;
-  setMode: (mode: MoveMode) => void;
-  toggleMode: () => void;
-  setLighting: (id: LightingId) => void;
+  /** Freesound key: real field recordings for spatial audio. */
+  freesoundKey: string;
   setApiKey: (key: string) => void;
-  setTilesStatus: (s: TilesStatus, error?: string) => void;
-  setForceFallback: (v: boolean) => void;
+  setFreesoundKey: (key: string) => void;
 }
 
-const stored = readStoredKey();
+const storedGoogle = read('mapsKey');
 
-export const useWorld = create<WorldState>((set, get) => {
-  const fadeThen = (fn: () => void) => {
-    set({ fading: true });
-    window.setTimeout(() => {
-      fn();
-      window.setTimeout(() => set({ fading: false }), 120);
-    }, 380);
-  };
-
-  return {
-    screen: 'landing',
-    tourId: 'south-korea',
-    destIndex: 0,
-    mode: 'drone',
-    lighting: 'golden',
-    apiKey: envKey || stored,
-    keySource: envKey ? 'env' : stored ? 'local' : 'none',
-    tilesStatus: 'off',
-    tilesError: '',
-    forceFallback: false,
-    fading: false,
-    camera: { kind: 'aerial', token: 0 },
-
-    enter: (tourId) =>
-      fadeThen(() =>
-        set((s) => ({
-          screen: 'explore',
-          tourId,
-          destIndex: 0,
-          mode: 'drone',
-          camera: { kind: 'aerial', token: s.camera.token + 1 },
-        })),
-      ),
-
-    goHome: () =>
-      fadeThen(() => set((s) => ({ screen: 'landing', camera: { kind: 'aerial', token: s.camera.token + 1 } }))),
-
-    teleport: (index) => {
-      if (index === get().destIndex && get().screen === 'explore') {
-        set((s) => ({ mode: 'drone', camera: { kind: 'aerial', token: s.camera.token + 1 } }));
-        return;
-      }
-      fadeThen(() =>
-        set((s) => ({ destIndex: index, mode: 'drone', camera: { kind: 'aerial', token: s.camera.token + 1 } })),
-      );
-    },
-
-    setMode: (mode) => {
-      if (mode === get().mode) return;
-      if (mode === 'walk') {
-        fadeThen(() => set((s) => ({ mode, camera: { kind: 'street', token: s.camera.token + 1 } })));
-      } else {
-        set({ mode });
-      }
-    },
-
-    toggleMode: () => get().setMode(get().mode === 'walk' ? 'drone' : 'walk'),
-
-    setLighting: (lighting) => set({ lighting }),
-
-    setApiKey: (key) => {
-      const k = key.trim();
-      try {
-        if (k) localStorage.setItem(KEY_STORAGE, k);
-        else localStorage.removeItem(KEY_STORAGE);
-      } catch {
-        /* storage unavailable: key lives for this session only */
-      }
-      set({
-        apiKey: envKey || k,
-        keySource: envKey ? 'env' : k ? 'local' : 'none',
-        tilesStatus: 'off',
-        tilesError: '',
-        forceFallback: false,
-      });
-    },
-
-    setTilesStatus: (tilesStatus, tilesError = '') => set({ tilesStatus, tilesError }),
-    setForceFallback: (forceFallback) => set({ forceFallback }),
-  };
-});
-
-/** True when the Google Photorealistic 3D Tiles layer should be attempted. */
-export const useUsesGoogleTiles = () =>
-  useWorld((s) => !!s.apiKey && !s.forceFallback && s.tilesStatus !== 'error');
+export const useWorld = create<WorldState>((set) => ({
+  apiKey: envGoogle || storedGoogle,
+  keySource: envGoogle ? 'env' : storedGoogle ? 'local' : 'none',
+  freesoundKey: envFreesound || read('freesoundKey'),
+  setApiKey: (key) => {
+    const k = key.trim();
+    write('mapsKey', k);
+    set({ apiKey: envGoogle || k, keySource: envGoogle ? 'env' : k ? 'local' : 'none' });
+  },
+  setFreesoundKey: (key) => {
+    write('freesoundKey', key.trim());
+    set({ freesoundKey: envFreesound || key.trim() });
+  },
+}));

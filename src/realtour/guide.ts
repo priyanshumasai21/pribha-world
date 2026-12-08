@@ -4,7 +4,7 @@ import type { PlaceKey } from './videos';
 /* Guides                                                              */
 /* ------------------------------------------------------------------ */
 
-export type GuideId = 'minji' | 'park' | 'kim';
+export type GuideId = 'minji' | 'park' | 'kim' | 'jun' | 'oh';
 export type Gesture = 'bow' | 'wave' | 'heart' | 'point' | 'none';
 
 export interface Persona {
@@ -14,7 +14,7 @@ export interface Persona {
   role: string;
   intro: { ko: string; rom: string; en: string };
   colors: { top: string; trim: string; bottom: string; hair: string; skin: string };
-  hair: 'bob' | 'short' | 'bun';
+  hair: 'bob' | 'short' | 'bun' | 'cap' | 'diver';
 }
 
 export const GUIDES: Record<GuideId, Persona> = {
@@ -44,6 +44,24 @@ export const GUIDES: Record<GuideId, Persona> = {
     intro: { ko: '어서 오세요! 배고프죠? 이모가 맛집 다 알려 줄게요!', rom: 'Eoseo oseyo! Baegopeujyo? Imoga matjip da allyeo julgeyo!', en: 'Welcome! Hungry? Auntie will show you all the best food spots!' },
     colors: { top: '#e5533d', trim: '#ffffff', bottom: '#4a3b2a', hair: '#2a2220', skin: '#eec39e' },
     hair: 'bun',
+  },
+  jun: {
+    id: 'jun',
+    name: 'Jun',
+    nativeName: '준',
+    role: 'Hongdae street musician',
+    intro: { ko: '안녕하세요! 저는 홍대에서 버스킹하는 준이에요. 노래 들으러 왔어요?', rom: 'Annyeonghaseyo! Jeoneun Hongdae-eseo beoseukinghaneun Jun-ieyo. Norae deureureo wasseoyo?', en: 'Hi! I’m Jun, I busk in Hongdae. Came to hear some music?' },
+    colors: { top: '#1f2937', trim: '#f0c05a', bottom: '#3b5bdb', hair: '#2a2a2a', skin: '#e9be96' },
+    hair: 'cap',
+  },
+  oh: {
+    id: 'oh',
+    name: 'Grandma Oh',
+    nativeName: '오 할망',
+    role: 'Jeju haenyeo (woman diver)',
+    intro: { ko: '혼저 옵서예! 제주에 잘 오셨어요.', rom: 'Honjeo opseoye! Jeju-e jal osyeosseoyo.', en: 'Welcome! (“Honjeo opseoye” is Jeju dialect.) Glad you came to Jeju.' },
+    colors: { top: '#111827', trim: '#ff7a2f', bottom: '#111827', hair: '#6b6b6b', skin: '#d9a77f' },
+    hair: 'diver',
   },
 };
 
@@ -106,6 +124,33 @@ export const NARRATION: Record<PlaceKey, Line[]> = {
   ],
   jeju: [
     { en: 'Jeju is a volcanic island; Seongsan Ilchulbong, “Sunrise Peak”, is part of a UNESCO World Natural Heritage site.', ko: '제주도예요.', rom: 'Jejudo-yeyo.' },
+    { en: 'Jeju is part of all four UNESCO designations: World Heritage, Biosphere Reserve, Global Geopark and Ramsar wetlands.' },
+  ],
+  bukchon: [
+    { en: 'Bukchon Hanok Village sits between Gyeongbokgung and Changdeokgung — Seoul’s traditional heart for over 600 years.', ko: '북촌 한옥마을이에요.', rom: 'Bukchon hanok-maeul-ieyo.' },
+    { en: 'People still live here. In the residential “red zones” visitors are asked to come between 10 a.m. and 5 p.m., and to keep quiet.', ko: '조용히 해 주세요.', rom: 'Joyonghi hae juseyo.' },
+  ],
+  hanriver: [
+    { en: 'The Han River parks are Seoul’s backyard: cycling, picnics and instant ramyeon cooked at riverside convenience stores.', ko: '한강에서 라면 먹어요!', rom: 'Hangang-eseo ramyeon meogeoyo!' },
+  ],
+  banpo: [
+    { en: 'Banpo Bridge’s Moonlight Rainbow Fountain holds the Guinness World Record as the longest bridge fountain: 1,140 m.', ko: '무지개 분수예요!', rom: 'Mujigae bunsu-yeyo!' },
+    { en: 'The fountain runs from April to October, with water and light shows set to music in the evenings.' },
+  ],
+  hongdae: [
+    { en: 'Hongdae is named after Hongik University — its art students turned the area into Seoul’s indie, youth-culture hub.', ko: '홍대예요! 버스킹 보러 가요.', rom: 'Hongdae-yeyo! Beoseuking boreo gayo.' },
+    { en: 'Street busking is Hongdae’s trademark — weekend afternoons into evening have the most performers.' },
+  ],
+  gamcheon: [
+    { en: 'Gamcheon Culture Village grew in the 1950s when around 800 families, many Korean War refugees and Taegeukdo followers, settled the hillside.', ko: '감천문화마을이에요.', rom: 'Gamcheon munhwa-maeul-ieyo.' },
+    { en: 'Its pastel terraced houses earned it nicknames like “Korea’s Santorini” and “the Machu Picchu of Busan”.' },
+  ],
+  olle: [
+    { en: 'The Jeju Olle Trail is about 437 km of connected walking routes, mostly along the coast — inspired by the Camino de Santiago.', ko: '올레길 걸어요!', rom: 'Ollegil georeoyo!' },
+  ],
+  haenyeo: [
+    { en: 'Jeju’s haenyeo are women free-divers; their culture was inscribed by UNESCO as Intangible Cultural Heritage in 2016.', ko: '해녀예요.', rom: 'Haenyeo-yeyo.' },
+    { en: 'Haenyeo dive without oxygen tanks, holding their breath for about a minute each dive, and whistle as they surface.' },
   ],
 };
 
@@ -162,6 +207,13 @@ const PLACE_REPLY: Record<PlaceKey, { ko: string; rom: string; en: string; hi: s
   haeundae: { ko: '해운대 해수욕장이에요. 한국에서 제일 유명한 해변이에요.', rom: 'Haeundae haesuyokjang-ieyo. Hanguk-eseo jeil yumyeonghan haebyeonieyo.', en: 'Haeundae Beach — Korea’s most famous beach.', hi: 'हेउंदे बीच — कोरिया का सबसे मशहूर समुद्र तट।' },
   'busan-sea': { ko: '태종대 바닷속이에요!', rom: 'Taejongdae badassogieyo!', en: 'We’re under the sea at Taejongdae!', hi: 'हम तैजोंगदे के समुद्र के अंदर हैं!' },
   jeju: { ko: '제주도예요. 화산섬이에요.', rom: 'Jejudo-yeyo. Hwasanseomieyo.', en: 'This is Jeju — a volcanic island.', hi: 'यह जेजु है — एक ज्वालामुखी द्वीप।' },
+  bukchon: { ko: '북촌 한옥마을이에요. 사람들이 실제로 사는 동네예요.', rom: 'Bukchon hanok-maeul-ieyo. Saramdeuri siljero saneun dongne-yeyo.', en: 'Bukchon Hanok Village — people really live here.', hi: 'बुकचोन हानोक गाँव — यहाँ सच में लोग रहते हैं।' },
+  hanriver: { ko: '한강공원이에요. 여기서 라면 먹는 게 국룰이에요!', rom: 'Hangang-gongwon-ieyo. Yeogiseo ramyeon meongneun ge gukruri-eyo!', en: 'Han River Park — eating ramyeon here is a national rule!', hi: 'हान नदी पार्क — यहाँ रामयॉन खाना तो नियम है!' },
+  banpo: { ko: '반포대교예요. 세계에서 제일 긴 다리 분수가 있어요.', rom: 'Banpo-daegyo-yeyo. Segye-eseo jeil gin dari bunsuga isseoyo.', en: 'Banpo Bridge — home of the world’s longest bridge fountain.', hi: 'बानपो ब्रिज — दुनिया का सबसे लंबा ब्रिज फ़व्वारा।' },
+  hongdae: { ko: '홍대예요. 젊음과 음악의 거리예요.', rom: 'Hongdae-yeyo. Jeolmeumgwa eumak-ui georiyeyo.', en: 'Hongdae — the street of youth and music.', hi: 'होंगदे — युवाओं और संगीत की गली।' },
+  gamcheon: { ko: '감천문화마을이에요. 알록달록한 집들 예쁘죠?', rom: 'Gamcheon munhwa-maeul-ieyo. Allokdallokhan jipdeul yeppeujyo?', en: 'Gamcheon Culture Village — aren’t the colourful houses pretty?', hi: 'गामचोन कल्चर विलेज — रंग-बिरंगे घर सुंदर हैं न?' },
+  olle: { ko: '제주 올레길이에요. 바닷가를 따라 걸어요.', rom: 'Jeju ollegil-ieyo. Badatgareul ttara georeoyo.', en: 'The Jeju Olle Trail — we walk along the sea.', hi: 'जेजु ओल्ले ट्रेल — हम समुद्र के किनारे चलते हैं।' },
+  haenyeo: { ko: '저는 해녀예요. 바다가 우리 밭이에요.', rom: 'Jeoneun haenyeo-yeyo. Badaga uri bachi-eyo.', en: 'I’m a haenyeo. The sea is our field.', hi: 'मैं हेन्यो हूँ। समुद्र ही हमारा खेत है।' },
 };
 
 const WHAT_IS = /\b(what is|what's|where are we|this place|tell me about|history|kya hai|ye kya|qué es|c'est quoi)\b|여기|뭐예요|यह क्या|कहाँ हैं|ここは/i;

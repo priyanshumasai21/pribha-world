@@ -13,9 +13,9 @@ import {
   type LookId,
   type SourceInfo,
 } from '../engine/enhance';
-import { captureApi } from '../engine/Capture360';
 import { usePanos } from '../state/panoramas';
 import { useWorld } from '../state/store';
+import { useReal } from '../real/store';
 import { TOURS, getTour } from '../tours/registry';
 
 const ALL_DESTS = TOURS.flatMap((t) => t.destinations);
@@ -84,7 +84,8 @@ function Compare({ before, after }: { before: string; after: string | null }) {
 }
 
 function Editor({ draft, onDone, onCancel }: { draft: Draft; onDone: (id: string) => void; onCancel: () => void }) {
-  const { tourId, destIndex } = useWorld();
+  const destIndex = useReal((s) => s.destIndex);
+  const tourId = 'south-korea';
   const add = usePanos((s) => s.add);
   const maxW = useMemo(maxOutputWidth, []);
   const [s, setS] = useState<EnhanceSettings>({ ...DEFAULT_SETTINGS, width: Math.min(4096, maxW || 4096) });
@@ -279,7 +280,7 @@ function Library({ onPick }: { onPick: (f: File) => void }) {
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f0c05a" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3 12h18" /></svg>
         </div>
         <div className="flex-1">
-          <div className="font-medium">Add a 360° photo or video you shot</div>
+          <div className="font-medium">Add a real 360° photo or video you shot</div>
           <p className="text-[14px] text-white/65">Photos: phone photo sphere, 360-camera shot or wide panorama — enhanced to 4K/8K. Videos: equirectangular MP4 from Insta360, GoPro MAX or Ricoh Theta — played with live enhancement.</p>
         </div>
         <button onClick={() => input.current?.click()} className="h-12 shrink-0 rounded-2xl bg-white/90 px-5 font-medium text-ink">
@@ -290,7 +291,7 @@ function Library({ onPick }: { onPick: (f: File) => void }) {
       {!persistent && <p className="mt-2 text-[13px] text-white/55">This browser blocks storage here, so photos stay until you close the page.</p>}
 
       {groups.length === 0 ? (
-        <p className="mt-6 text-center text-[14px] text-white/55">No 360° photos yet. Add one above, or use “Snap 360” in the world to capture the view around you.</p>
+        <p className="mt-6 text-center text-[14px] text-white/55">No 360° photos yet. Add one above — shoot a photo sphere on your phone or a 360 camera.</p>
       ) : (
         groups.map(([place, list]) => (
           <section key={place} className="mt-6">
@@ -327,7 +328,7 @@ function StreetTab() {
           <section key={d.id} className="mt-5">
             <h3 className="text-[14px] font-medium text-white/75">{d.name}</h3>
             <div className="mt-2 flex flex-wrap gap-2">
-              {d.streetViewSpots.map((s, i) => (
+              {d.streetSpots.map((s: { label: string }, i: number) => (
                 <button key={s.label} onClick={() => openViewer({ kind: 'street', destId: d.id, spot: i })} className="h-11 rounded-xl bg-white/10 px-3 text-[14px] hover:bg-white/15">
                   {s.label}
                 </button>
@@ -350,24 +351,6 @@ export function Studio() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [closeStudio]);
-
-  // "Snap 360" from the HUD dispatches this event
-  useEffect(() => {
-    const snap = async () => {
-      if (!captureApi.capture) return;
-      openStudio('photos');
-      setBusy('Capturing the world around you…');
-      await new Promise((r) => setTimeout(r, 60));
-      try {
-        const c = await captureApi.capture(4096);
-        setDraft({ fitted: c, preview: thumbnail(c, 1024), info: describeSource(c.width, c.height), fileName: 'snap', origin: 'capture' });
-      } finally {
-        setBusy('');
-      }
-    };
-    window.addEventListener('pribha-snap360', snap);
-    return () => window.removeEventListener('pribha-snap360', snap);
-  }, [openStudio]);
 
   const pick = async (f: File) => {
     if (f.type.startsWith('video/')) {

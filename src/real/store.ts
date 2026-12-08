@@ -1,83 +1,89 @@
 import { create } from 'zustand';
-import type { LightingId } from '../engine/lighting';
+import type { FilterId } from '../engine/filters';
 import { useWorld } from '../state/store';
-import { REAL_TOUR } from './realTour';
 
-export type RealSource = 'street' | 'photos' | 'mine';
+export type Mode = 'street' | 'aerial';
+export type StreetSource = 'street' | 'photos' | 'mine';
 
-/** Anything that can show a panorama implements this, so keyboard, joysticks and the tour drive it the same way. */
+/** Anything that shows a panorama implements this, so keyboard, joysticks, VR and autoplay drive it the same way. */
 export interface PanoController {
+  /** Turn right/look up in degrees. */
   rotate: (dYawDeg: number, dPitchDeg: number) => void;
   zoom: (delta: number) => void;
-  /** Move to the next panorama forward (1) or back (-1). Returns false if there's nowhere to go. */
+  /** Step forward (1) / back (-1). Returns false if there's nowhere to go. */
   step: (dir: 1 | -1) => boolean;
-  /** Street View only: jump to a location. */
-  goTo?: (lat: number, lon: number, heading: number) => void;
+  /** Side-step left (-1) / right (1). */
+  strafe?: (dir: 1 | -1) => boolean;
+  goTo?: (lat: number, lon: number, heading?: number) => void;
+  /** Photo mode: a canvas of the current view (photo spheres only). */
+  capture?: () => HTMLCanvasElement | null;
 }
 
 export const bus: { ctl: PanoController | null } = { ctl: null };
-
-/** Analogue input from the on-screen joysticks (−1…1). */
 export const axes = { moveX: 0, moveY: 0, lookX: 0, lookY: 0 };
 
-interface RealState {
-  active: boolean;
-  destIndex: number;
-  source: RealSource;
-  photoIndex: number;
-  mood: LightingId | null;
-  gyro: boolean;
-  help: boolean;
-  captions: boolean;
-  tour: { on: boolean; chapter: number; step: number };
-  open: (destIndex?: number) => void;
-  close: () => void;
-  setDest: (i: number) => void;
-  setSource: (s: RealSource) => void;
-  setPhoto: (i: number) => void;
-  setMood: (m: LightingId | null) => void;
-  toggleGyro: () => void;
-  toggleHelp: () => void;
-  toggleCaptions: () => void;
-  startTour: () => void;
-  stopTour: () => void;
-  advanceTour: () => void;
+export interface Geo {
+  lat: number;
+  lon: number;
+  heading: number | null; // degrees from north, null when unknown (most photo spheres)
 }
 
-export const useReal = create<RealState>((set, get) => ({
+interface ExplorerState {
+  active: boolean;
+  destIndex: number;
+  mode: Mode;
+  source: StreetSource;
+  photoIndex: number;
+  filter: FilterId;
+  gyro: boolean;
+  help: boolean;
+  hideUi: boolean;
+  captions: boolean;
+  autoplay: boolean;
+  step: number;
+  geo: Geo | null;
+  mirror: boolean;
+  panel: null | 'local' | 'social' | 'audio';
+  open: (destIndex?: number, mode?: Mode) => void;
+  close: () => void;
+  setDest: (i: number) => void;
+  setMode: (m: Mode) => void;
+  setSource: (s: StreetSource) => void;
+  setPhoto: (i: number) => void;
+  setFilter: (f: FilterId) => void;
+  setGeo: (g: Geo) => void;
+  setPanel: (p: ExplorerState['panel']) => void;
+  toggle: (k: 'gyro' | 'help' | 'hideUi' | 'captions' | 'autoplay' | 'mirror') => void;
+  advance: () => void;
+}
+
+export const useReal = create<ExplorerState>((set) => ({
   active: false,
   destIndex: 0,
+  mode: 'street',
   source: 'photos',
   photoIndex: 0,
-  mood: null,
+  filter: 'live',
   gyro: false,
   help: false,
+  hideUi: false,
   captions: true,
-  tour: { on: false, chapter: 0, step: 0 },
-
-  open: (destIndex) =>
-    set({
-      active: true,
-      destIndex: destIndex ?? useWorld.getState().destIndex,
-      source: useWorld.getState().apiKey ? 'street' : 'photos',
-      photoIndex: 0,
-    }),
-  close: () => set({ active: false, tour: { on: false, chapter: 0, step: 0 } }),
-  setDest: (destIndex) => set({ destIndex, photoIndex: 0 }),
-  setSource: (source) => set({ source, photoIndex: 0, tour: { ...get().tour, on: source === 'street' && get().tour.on } }),
+  autoplay: false,
+  step: 0,
+  geo: null,
+  mirror: false,
+  panel: null,
+  open: (destIndex = 0, mode = 'street') =>
+    set({ active: true, destIndex, mode, source: useWorld.getState().apiKey ? 'street' : 'photos', photoIndex: 0, autoplay: false, step: 0, hideUi: false }),
+  close: () => set({ active: false, autoplay: false, hideUi: false, panel: null }),
+  setDest: (destIndex) => set({ destIndex, photoIndex: 0, autoplay: false, step: 0, geo: null }),
+  setMode: (mode) => set({ mode, photoIndex: 0 }),
+  setSource: (source) => set({ source, photoIndex: 0, autoplay: false }),
   setPhoto: (photoIndex) => set({ photoIndex }),
-  setMood: (mood) => set({ mood }),
-  toggleGyro: () => set((s) => ({ gyro: !s.gyro })),
-  toggleHelp: () => set((s) => ({ help: !s.help })),
-  toggleCaptions: () => set((s) => ({ captions: !s.captions })),
-
-  startTour: () => set({ source: 'street', tour: { on: true, chapter: 0, step: 0 } }),
-  stopTour: () => set((s) => ({ tour: { ...s.tour, on: false } })),
-  advanceTour: () =>
-    set((s) => {
-      const c = REAL_TOUR[s.tour.chapter];
-      if (s.tour.step + 1 < c.steps) return { tour: { ...s.tour, step: s.tour.step + 1 } };
-      if (s.tour.chapter + 1 < REAL_TOUR.length) return { tour: { on: true, chapter: s.tour.chapter + 1, step: 0 } };
-      return { tour: { ...s.tour, on: false } };
-    }),
+  setFilter: (filter) => set({ filter }),
+  setGeo: (geo) =>
+    set((s) => (s.geo && s.geo.lat === geo.lat && s.geo.lon === geo.lon && s.geo.heading === geo.heading ? s : { geo })),
+  setPanel: (panel) => set((s) => ({ panel: s.panel === panel ? null : panel })),
+  toggle: (k) => set((s) => ({ [k]: !s[k] }) as Partial<ExplorerState>),
+  advance: () => set((s) => ({ step: s.step + 1 })),
 }));

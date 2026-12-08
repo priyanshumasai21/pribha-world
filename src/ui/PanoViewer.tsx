@@ -1,9 +1,10 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { LIGHTING } from '../engine/lighting';
+import { FILTERS } from '../engine/filters';
+import { liveFilter } from '../engine/weather';
+import { useReal } from '../real/store';
 import { usePanos } from '../state/panoramas';
-import { useWorld } from '../state/store';
 import { StreetView } from './StreetView';
 import { VideoViewer } from './VideoViewer';
 
@@ -147,7 +148,7 @@ function Btn({ onClick, label, children, active = false }: { onClick: () => void
 
 function PhotoViewer({ id }: { id: string }) {
   const { items, urls, openViewer, remove } = usePanos();
-  const lighting = useWorld((s) => s.lighting);
+  const filterId = useReal((s) => s.filter);
   const p = items.find((x) => x.id === id);
   const siblings = useMemo(() => items.filter((x) => p && x.placeName === p.placeName), [items, p]);
   const surface = useRef<HTMLDivElement>(null);
@@ -162,7 +163,8 @@ function PhotoViewer({ id }: { id: string }) {
     setConfirmDel(false);
   }, [id]);
   if (!p) return null;
-  const grade = LIGHTING[lighting].grade;
+  const preset = FILTERS[filterId === 'live' ? liveFilter(null) : filterId];
+  const grade = preset.grade;
 
   const download = () => {
     if (window.top !== window) {
@@ -207,8 +209,8 @@ function PhotoViewer({ id }: { id: string }) {
           </div>
         </div>
         <div className="pointer-events-auto flex flex-wrap justify-end gap-2">
-          <Btn onClick={() => setMatch((m) => !m)} label="Match the world's lighting mood" active={match}>
-            <span className="h-4 w-4 rounded-full" style={{ background: `linear-gradient(135deg, ${LIGHTING[lighting].swatch.join(',')})` }} />
+          <Btn onClick={() => setMatch((m) => !m)} label={`Atmosphere: ${preset.label}`} active={match}>
+            <span className="h-4 w-4 rounded-full" style={{ background: `linear-gradient(135deg, ${preset.swatch.join(',')})` }} />
             <span className="hidden sm:inline">Mood</span>
           </Btn>
           <Btn onClick={download} label="Download enhanced JPEG">

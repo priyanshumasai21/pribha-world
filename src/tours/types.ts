@@ -1,15 +1,7 @@
-import type { ComponentType } from 'react';
+import type { GuideId } from '../realtour/guide';
+import type { PlaceKey } from '../realtour/videos';
 
-/** A position in the destination's local frame, in metres. +Y is up. */
-export type Vec3 = [number, number, number];
-
-export interface CameraShot {
-  /** Camera position in local metres (origin = the landmark at ground level). */
-  position: Vec3;
-  /** Point the camera looks at. */
-  lookAt: Vec3;
-}
-
+/** A real Street View viewpoint. */
 export interface StreetViewSpot {
   label: string;
   lat: number;
@@ -19,43 +11,42 @@ export interface StreetViewSpot {
   pitch?: number;
 }
 
-export interface Destination {
+export interface FoodItem {
+  ko: string;
+  rom: string;
+  en: string;
+  what: string;
+  spicy: 0 | 1 | 2 | 3;
+}
+
+/** A real-world destination: everything shown is real photography, Street View or real 360° video. */
+export interface RealDestination {
   id: string;
-  /** Short label for the teleport bar. */
   name: string;
-  /** Native-language label (shown beside the English name). */
   nativeName: string;
   city: string;
+  region: string;
   blurb: string;
   lat: number;
   lon: number;
-  /**
-   * Approximate ground height above the WGS84 ellipsoid (metres) at lat/lon.
-   * Used to place the Google 3D Tiles origin near street level. Ground-following
-   * raycasts refine the real height once tiles stream in.
-   */
-  ellipsoidHeight: number;
-  /** Aerial establishing shot used on arrival (drone mode). */
-  aerial: CameraShot;
-  /** Where "Walk" drops you, and which way you face. */
-  street: CameraShot;
-  /** Curated Google Street View viewpoints (live imagery via the Maps JavaScript API). */
-  streetViewSpots: StreetViewSpot[];
-  /** Stylized fallback scene, rendered when Google 3D Tiles are unavailable. */
-  FallbackScene: ComponentType;
+  streetSpots: StreetViewSpot[];
+  landmarks: { name: string; lat: number; lon: number }[];
+  /** YouTube IDs of real 360° videos for the guided tour (see realtour/videos.ts). */
+  videos: string[];
+  places: PlaceKey[];
+  local: GuideId;
+  foods?: FoodItem[];
 }
 
 export type TourStatus = 'live' | 'coming-soon';
 
 export interface Tour {
   id: string;
-  /** "Tour 01" style index shown on the landing screen. */
   index: number;
   country: string;
   nativeCountry: string;
   tagline: string;
   status: TourStatus;
-  /** Accent colours used on the tour card. */
   accent: [string, string];
-  destinations: Destination[];
+  destinations: RealDestination[];
 }

@@ -7,19 +7,20 @@ import { bus, useReal } from './store';
 const angleDiff = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
 
 /**
- * Real Google Street View driven by PriBha's own controls (keyboard, joysticks, tour autoplay).
- * Google's viewer draws the imagery and its required logo and terms; nothing is copied or modified.
+ * Real Google Street View, driven by PriBha's own controls (WASD, joysticks, autoplay, mini-map).
+ * Google's viewer draws the imagery, ground arrows, logo and terms; nothing is copied or altered.
  */
-export function StreetPano({ lat, lon, heading, onFail }: { lat: number; lon: number; heading: number; onFail: (msg: string) => void }) {
+export function StreetPano({ lat, lon, heading, pitch = 0, onFail }: { lat: number; lon: number; heading: number; pitch?: number; onFail: (msg: string) => void }) {
   const apiKey = useWorld((s) => s.apiKey);
   const gyro = useReal((s) => s.gyro);
+  const setGeo = useReal((s) => s.setGeo);
   const box = useRef<HTMLDivElement>(null);
   const pano = useRef<google.maps.StreetViewPanorama | null>(null);
   const svc = useRef<google.maps.StreetViewService | null>(null);
   const [ready, setReady] = useState(false);
   const [label, setLabel] = useState('');
 
-  const goTo = async (la: number, lo: number, hd: number) => {
+  const goTo = async (la: number, lo: number, hd?: number, pt = 0) => {
     if (!svc.current || !pano.current) return;
     try {
       const { data } = await svc.current.getPanorama({
@@ -30,12 +31,26 @@ export function StreetPano({ lat, lon, heading, onFail }: { lat: number; lon: nu
       });
       if (!data.location?.pano) throw new Error('none');
       pano.current.setPano(data.location.pano);
-      pano.current.setPov({ heading: hd, pitch: 0 });
-      setLabel(data.location.description ?? '');
+      if (hd !== undefined) pano.current.setPov({ heading: hd, pitch: pt });
       setReady(true);
     } catch {
-      onFail('No Street View imagery near this spot.');
+      onFail('No Street View imagery near this spot — try another viewpoint or Real photos.');
     }
+  };
+
+  const pick = (wantHeading: number) => {
+    const links = pano.current?.getLinks() ?? [];
+    let best: google.maps.StreetViewLink | null = null;
+    let bestD = 60;
+    for (const l of links) {
+      if (!l?.pano) continue;
+      const d = angleDiff(l.heading ?? 0, wantHeading);
+      if (d < bestD) {
+        best = l;
+        bestD = d;
+      }
+    }
+    return best;
   };
 
   useEffect(() => {
@@ -48,50 +63,55 @@ export function StreetPano({ lat, lon, heading, onFail }: { lat: number; lon: nu
       .then((maps) => {
         if (!live || !box.current) return;
         if (mapsAuthFailed()) throw new Error('auth');
-        pano.current = new maps.StreetViewPanorama(box.current, {
+        const p = new maps.StreetViewPanorama(box.current, {
           disableDefaultUI: true,
-          linksControl: true,
+          linksControl: true, // clickable ground arrows
           clickToGo: true,
-          showRoadLabels: false,
+          showRoadLabels: true,
           motionTracking: false,
           motionTrackingControl: false,
         });
+        pano.current = p;
         svc.current = new maps.StreetViewService();
-        pano.current.addListener('pano_changed', () => setLabel(pano.current?.getLocation()?.description ?? ''));
+        const report = () => {
+          const pos = p.getPosition();
+          if (pos) setGeo({ lat: pos.lat(), lon: pos.lng(), heading: p.getPov().heading });
+        };
+        p.addListener('pano_changed', () => setLabel(p.getLocation()?.description ?? ''));
+        p.addListener('position_changed', report);
+        p.addListener('pov_changed', report);
         bus.ctl = {
           rotate: (dy, dp) => {
-            const p = pano.current!.getPov();
-            pano.current!.setPov({ heading: (p.heading + dy + 360) % 360, pitch: Math.max(-85, Math.min(85, p.pitch + dp)) });
+            const v = p.getPov();
+            p.setPov({ heading: (v.heading + dy + 360) % 360, pitch: Math.max(-85, Math.min(85, v.pitch + dp)) });
           },
-          zoom: (d) => pano.current!.setZoom(Math.max(0, Math.min(4, (pano.current!.getZoom() ?? 1) + d))),
+          // zoom 0 = 90° field of view … 3 ≈ 11° (about a 4× telescope on the default view)
+          zoom: (d) => p.setZoom(Math.max(0, Math.min(3, (p.getZoom() ?? 1) + d * 0.5))),
           step: (dir) => {
-            const links = pano.current!.getLinks() ?? [];
-            const want = (pano.current!.getPov().heading + (dir < 0 ? 180 : 0)) % 360;
-            let best: google.maps.StreetViewLink | null = null;
-            let bestD = 70;
-            for (const l of links) {
-              if (!l) continue;
-              const d = angleDiff(l.heading ?? 0, want);
-              if (l.pano && d < bestD) {
-                best = l;
-                bestD = d;
-              }
-            }
+            const h = p.getPov().heading;
+            const best = pick((h + (dir < 0 ? 180 : 0)) % 360);
             if (!best?.pano) return false;
-            pano.current!.setPano(best.pano);
-            if (dir > 0) pano.current!.setPov({ heading: best.heading ?? want, pitch: pano.current!.getPov().pitch });
+            p.setPano(best.pano);
+            if (dir > 0) p.setPov({ heading: best.heading ?? h, pitch: p.getPov().pitch });
+            return true;
+          },
+          strafe: (dir) => {
+            const h = p.getPov().heading;
+            const best = pick((h + dir * 90 + 360) % 360);
+            if (!best?.pano) return false;
+            p.setPano(best.pano); // keep facing the same way: a true side-step
             return true;
           },
           goTo: (la, lo, hd) => void goTo(la, lo, hd),
         };
-        void goTo(lat, lon, heading);
+        void goTo(lat, lon, heading, pitch);
       })
       .catch((e: Error) => {
         if (!live) return;
         onFail(
           e.message === 'auth'
             ? 'Google rejected the key. Enable “Maps JavaScript API” for it in Google Cloud Console.'
-            : 'Couldn’t reach Google Maps. This sandboxed preview blocks Google’s servers — run the project locally.',
+            : 'Couldn’t reach Google Maps. This sandboxed preview blocks Google’s servers — use the live site.',
         );
       });
     const onAuth = () => onFail('Google rejected the key. Enable “Maps JavaScript API” for it in Google Cloud Console.');
@@ -104,11 +124,10 @@ export function StreetPano({ lat, lon, heading, onFail }: { lat: number; lon: nu
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [apiKey]);
 
-  // new destination / spot
   useEffect(() => {
-    if (pano.current) void goTo(lat, lon, heading);
+    if (pano.current) void goTo(lat, lon, heading, pitch);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lat, lon, heading]);
+  }, [lat, lon, heading, pitch]);
 
   useEffect(() => {
     pano.current?.setOptions({ motionTracking: gyro });
