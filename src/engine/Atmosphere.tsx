@@ -38,7 +38,7 @@ export function Atmosphere() {
   return (
     <>
       {/* image-based lighting baked from the current sky, so glass and water pick up reflections */}
-      <Environment key={id} frames={1} resolution={128}>
+      <Environment key={id} frames={1} resolution={matchMedia('(pointer: coarse)').matches ? 32 : 128}>
         {p.background ? (
           <>
             <color attach="background" args={[p.background]} />
@@ -65,7 +65,7 @@ export function Atmosphere() {
         color={p.sunColor}
         intensity={p.sunIntensity}
         castShadow={p.sunIntensity > 1}
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={matchMedia('(pointer: coarse)').matches ? [1024, 1024] : [2048, 2048]}
         shadow-camera-left={-220}
         shadow-camera-right={220}
         shadow-camera-top={220}

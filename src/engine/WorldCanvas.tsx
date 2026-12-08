@@ -27,6 +27,8 @@ function FallbackWorld({ dest }: { dest: Destination }) {
   );
 }
 
+const MOBILE = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+
 export function WorldCanvas({ paused = false }: { paused?: boolean }) {
   const tourId = useWorld((s) => s.tourId);
   const destIndex = useWorld((s) => s.destIndex);
@@ -35,10 +37,10 @@ export function WorldCanvas({ paused = false }: { paused?: boolean }) {
 
   return (
     <Canvas
-      shadows
+      shadows={!MOBILE}
       frameloop={paused ? 'never' : 'always'}
-      dpr={[1, 1.75]}
-      gl={{ antialias: true, powerPreference: 'high-performance' }}
+      dpr={MOBILE ? [1, 1.25] : [1, 1.75]}
+      gl={{ antialias: !MOBILE, powerPreference: 'high-performance' }}
       camera={{ fov: 62, near: 0.5, far: 24000, position: dest.aerial.position }}
       style={{ position: 'fixed', inset: 0, touchAction: 'none' }}
     >

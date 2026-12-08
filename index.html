@@ -12,7 +12,21 @@
     <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Outfit:wght@300;400;500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <div id="root"><div style="position:fixed;inset:0;display:grid;place-items:center;background:#0b1d26;color:#e9f1ef;font:500 15px system-ui">Loading PriBha World…</div></div>
+    <div id="root"><div id="boot" style="position:fixed;inset:0;display:grid;place-items:center;background:#0b1d26;color:#e9f1ef;font:500 15px/1.5 system-ui;padding:24px;text-align:center">Loading PriBha World…</div></div>
+    <script>
+      (function () {
+        function show(msg) {
+          var b = document.getElementById('boot');
+          if (b) b.innerHTML = '<div style="max-width:440px"><b style="font-size:20px">PriBha World couldn\u2019t start</b><br><br>' + msg + '<br><br><small style="opacity:.6">' + navigator.userAgent + '</small></div>';
+        }
+        window.addEventListener('error', function (e) {
+          if (!window.__pribhaMounted) show('Error: ' + (e.message || 'a script failed to load') + '. Update your browser or try Chrome.');
+        });
+        setTimeout(function () {
+          if (!window.__pribhaMounted) show('Still loading after 25 seconds. Check your connection, or your browser may be too old \u2014 try the latest Chrome or Safari.');
+        }, 25000);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
