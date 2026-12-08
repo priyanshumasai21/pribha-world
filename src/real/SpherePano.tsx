@@ -1,3 +1,4 @@
+import { NoWebGL, hasWebGL } from '../ui/ErrorBoundary';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { XR, createXRStore, useXR, useXRInputSourceEvent } from '@react-three/xr';
 import { useEffect, useRef, useState } from 'react';
@@ -227,7 +228,7 @@ export function exitCardboard() {
  * Full-screen viewer for real photo spheres (Wikimedia Commons or your own),
  * with drag / pinch / wheel (up to 4× zoom), gyroscope, VR, AR portal and photo capture.
  */
-export function SpherePano({
+function SpherePanoGL({
   url,
   onStep,
   credit,
@@ -375,3 +376,8 @@ export function SpherePano({
 
 /** Current photo-sphere yaw as a compass-free value (for spatial audio when the heading is unknown). */
 export const sphereYawDeg = () => (-THREE.MathUtils.radToDeg(view.yaw - Math.PI / 2) + 360) % 360;
+
+/** Real photo sphere viewer; falls back to a clear message when WebGL is off. */
+export function SpherePano(props: Parameters<typeof SpherePanoGL>[0]) {
+  return hasWebGL() ? <SpherePanoGL {...props} /> : <NoWebGL />;
+}

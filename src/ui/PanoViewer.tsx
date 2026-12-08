@@ -1,3 +1,4 @@
+import { NoWebGL, hasWebGL } from './ErrorBoundary';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -255,7 +256,7 @@ function PhotoViewer({ id }: { id: string }) {
   );
 }
 
-export function PanoViewer() {
+function PanoViewerGL() {
   const viewer = usePanos((s) => s.viewer);
   const openViewer = usePanos((s) => s.openViewer);
   useEffect(() => {
@@ -276,4 +277,15 @@ export function PanoViewer() {
       )}
     </div>
   );
+}
+
+export function PanoViewer() {
+  const viewer = usePanos((s) => s.viewer);
+  const openViewer = usePanos((s) => s.openViewer);
+  if (hasWebGL()) return <PanoViewerGL />;
+  return viewer ? (
+    <div className="fixed inset-0 z-40">
+      <NoWebGL onClose={() => openViewer(null)} />
+    </div>
+  ) : null;
 }

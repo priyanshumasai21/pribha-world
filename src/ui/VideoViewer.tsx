@@ -1,3 +1,4 @@
+import { NoWebGL, hasWebGL } from './ErrorBoundary';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -98,7 +99,7 @@ function VideoSphere({ video, lookId, sharpen }: { video: HTMLVideoElement; look
 
 const fmt = (s: number) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00');
 
-export function VideoViewer({ url, name }: { url: string; name: string }) {
+function VideoViewerGL({ url, name }: { url: string; name: string }) {
   const openViewer = usePanos((s) => s.openViewer);
   const surface = useRef<HTMLDivElement>(null);
   const video = useMemo(() => {
@@ -274,4 +275,8 @@ export function VideoViewer({ url, name }: { url: string; name: string }) {
       </div>
     </>
   );
+}
+
+export function VideoViewer(props: { url: string; name: string }) {
+  return hasWebGL() ? <VideoViewerGL {...props} /> : <NoWebGL compact />;
 }

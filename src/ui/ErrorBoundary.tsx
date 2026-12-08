@@ -1,12 +1,39 @@
 import { Component, type ReactNode } from 'react';
 
+let webgl: boolean | null = null;
+/** Checked once: creating many test contexts can itself exhaust the browser's WebGL limit. */
 export function hasWebGL() {
+  if (webgl !== null) return webgl;
   try {
     const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    webgl = !!(c.getContext('webgl2') || c.getContext('webgl'));
   } catch {
-    return false;
+    webgl = false;
   }
+  return webgl;
+}
+
+/**
+ * Shown in place of a 360° photo/video viewer when the browser has WebGL off. Everything else
+ * (Street View, Live mode, guided 360° videos, AI locals) keeps working without it.
+ */
+export function NoWebGL({ onClose, compact }: { onClose?: () => void; compact?: boolean }) {
+  return (
+    <div className={`grid h-full w-full place-items-center bg-[#0b1d26] p-6 text-center ${compact ? '' : 'absolute inset-0'}`} role="status">
+      <div className="max-w-md">
+        <div className="text-[18px] font-semibold">360° photos need graphics acceleration</div>
+        <p className="mt-2 text-[14px] leading-relaxed text-white/75">
+          Your browser has WebGL turned off. In Chrome, open <b>Settings → System</b>, turn on <b>Use graphics acceleration when available</b>, then relaunch Chrome.
+        </p>
+        <p className="mt-2 text-[13px] text-white/55">Street View, Live · Relax, guided 360° videos and the AI locals work without it.</p>
+        {onClose && (
+          <button onClick={onClose} className="mt-4 h-11 rounded-xl bg-white/90 px-4 font-medium text-ink">
+            Close
+          </button>
+        )}
+      </div>
+    </div>
+  );
 }
 
 export function Crash({ message, detail }: { message: string; detail?: string }) {
