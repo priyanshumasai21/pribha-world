@@ -29,6 +29,7 @@ export const templateTour: Tour = {
       streetSpots: [{ label: 'Viewpoint', lat: 0, lon: 0, heading: 0 }],
       landmarks: [],
       videos: [],
+      live: [],
       places: ['seoul'],
       local: 'minji',
     },

@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { FilterId } from '../engine/filters';
 
-export type Mode = 'street' | 'aerial';
+export type Mode = 'street' | 'aerial' | 'live';
 export type StreetSource = 'street' | 'photos' | 'mine';
 
 /** Anything that shows a panorama implements this, so keyboard, joysticks, VR and autoplay drive it the same way. */

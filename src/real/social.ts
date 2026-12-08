@@ -40,7 +40,10 @@ type ChatPayload = { scope: 'global' | 'place'; text: string; name: string; coun
 type Signal = { kind: 'talk' | 'emote'; value: string | boolean };
 
 interface SocialState {
-  status: 'off' | 'connecting' | 'live' | 'error';
+  status: 'off' | 'connecting' | 'live' | 'error' | 'private';
+  /** Per-session safety controls. */
+  muted: Record<string, true>;
+  blocked: Record<string, true>;
   place: string;
   peers: Record<string, Traveler>;
   globalCount: number;
@@ -49,7 +52,7 @@ interface SocialState {
   unread: number;
 }
 
-export const useSocial = create<SocialState>(() => ({ status: 'off', place: '', peers: {}, globalCount: 0, messages: [], mic: 'off', unread: 0 }));
+export const useSocial = create<SocialState>(() => ({ status: 'off', place: '', peers: {}, globalCount: 0, messages: [], mic: 'off', unread: 0, muted: {}, blocked: {} }));
 
 let placeRoom: Room | null = null;
 let globalRoom: Room | null = null;
@@ -68,14 +71,22 @@ const me = (): Hello => {
   return { name: p.name.slice(0, 24) || 'Traveler', country: p.country, look: p.look };
 };
 const patch = (id: string, t: Partial<Traveler>) =>
+  !useSocial.getState().blocked[id] &&
   useSocial.setState((s) => ({ peers: { ...s.peers, [id]: { ...(s.peers[id] ?? { id, name: '…', country: '', seen: 0 }), ...t, seen: Date.now() } } }));
-const addMsg = (m: ChatMsg) => useSocial.setState((s) => ({ messages: [...s.messages.slice(-199), m], unread: m.mine ? s.unread : s.unread + 1 }));
+const addMsg = (m: ChatMsg) =>
+  !useSocial.getState().blocked[m.from ?? ''] &&
+  useSocial.setState((s) => ({ messages: [...s.messages.slice(-199), m], unread: m.mine ? s.unread : s.unread + 1 }));
 
 /** Volume by real-world distance between you and the other traveler (full within 5 m, silent past ~120 m). */
 function updateGain(id: string) {
   const a = audio.get(id);
   const p = useSocial.getState().peers[id];
   if (!a) return;
+  const { muted, blocked } = useSocial.getState();
+  if (muted[id] || blocked[id]) {
+    a.gain.gain.value = 0;
+    return;
+  }
   if (!myPos || p?.lat === undefined || p.lon === undefined) {
     a.gain.gain.value = 0.6;
     return;
@@ -84,7 +95,33 @@ function updateGain(id: string) {
   a.gain.gain.value = d < 5 ? 1 : Math.max(0, 1 - d / 120);
 }
 
+/** Mute a traveler's voice for this session. */
+export function mutePeer(id: string, on: boolean) {
+  useSocial.setState((s) => {
+    const muted = { ...s.muted };
+    if (on) muted[id] = true;
+    else delete muted[id];
+    return { muted };
+  });
+  updateGain(id);
+}
+
+/** Block a traveler: hide them, their messages and their voice for this session. */
+export function blockPeer(id: string) {
+  useSocial.setState((s) => {
+    const peers = { ...s.peers };
+    delete peers[id];
+    return { blocked: { ...s.blocked, [id]: true }, peers, messages: s.messages.filter((m) => m.from !== id) };
+  });
+  updateGain(id);
+}
+
 export async function connect(destId: string) {
+  if (useProfile.getState().privateMode) {
+    disconnectAll();
+    useSocial.setState({ status: 'private', place: destId, peers: {} });
+    return;
+  }
   if (useSocial.getState().place === destId && placeRoom) return;
   await leavePlace();
   useSocial.setState({ status: 'connecting', place: destId, peers: {} });

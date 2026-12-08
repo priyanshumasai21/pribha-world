@@ -11,7 +11,7 @@ type Msg = { from: 'you'; text: string } | { from: 'local'; reply: Reply };
  * The AI local at this destination. Ask in any language (typing or mic) → answer in spoken Korean
  * with Hangul, romanization and a translation & meaning card. Myeongdong adds a street-food menu decoder.
  */
-export function LocalDrawer({ dest, onClose }: { dest: RealDestination; onClose: () => void }) {
+export function LocalDrawer({ dest, onClose, fill }: { dest: RealDestination; onClose: () => void; fill?: boolean }) {
   const t = useVideoTour();
   const persona = GUIDES[dest.local];
   const lang = LANGS.find((l) => l.id === t.lang) ?? LANGS[0];
@@ -83,7 +83,7 @@ export function LocalDrawer({ dest, onClose }: { dest: RealDestination; onClose:
   const quick = dest.foods ? ['What’s good to eat here?', 'How much is this?', 'Is it spicy?', 'Thank you!'] : ['What is this place?', 'Say hello in Korean', 'Take a photo of me!', 'Where is the restroom?'];
 
   return (
-    <div className="pointer-events-auto flex max-h-[70vh] w-[min(94vw,420px)] flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#0c1c24]/95 shadow-2xl backdrop-blur-xl" role="dialog" aria-label={`Talk to ${persona.name}`}>
+    <div className={`pointer-events-auto flex flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#0c1c24]/95 shadow-2xl backdrop-blur-xl ${fill ? 'h-full w-full' : 'max-h-[70vh] w-[min(94vw,420px)]'}`} role="dialog" aria-label={`Talk to ${persona.name}`}>
       <div className="flex items-end gap-2 bg-gradient-to-b from-[#16323d] to-transparent px-3 pt-2">
         <GuideCharacter persona={persona} walking={false} speaking={speaking} gesture={gesture} size={66} />
         <div className="mb-3 min-w-0 flex-1">

@@ -9,6 +9,7 @@ import { flag, useProfile } from '../state/profile';
 import { useWorld } from '../state/store';
 import { COMING_SOON, TOURS } from '../tours/registry';
 import { LogoMark } from './Logo';
+import { feedThumb } from '../real/LiveView';
 
 /** Real photographs of Seoul from Wikimedia Commons as a slow, credited slideshow. */
 function RealBackdrop() {
@@ -114,12 +115,17 @@ export function Landing() {
               <div className="mt-1 text-[12px] text-white/75">Created by Priyanshu Bhatia</div>
             </div>
           </div>
+          <div className="flex items-center gap-2">
+          <button onClick={() => profile.openPassport(true)} className="glass h-12 rounded-full px-4 text-[14px]">
+            Passport {Object.keys(profile.stamps).length}/{tour.destinations.length}
+          </button>
           <button onClick={() => profile.openCreator(true)} className="glass flex h-12 items-center gap-2 rounded-full pl-1 pr-4 text-[14px]">
             <span className="grid h-10 w-10 place-items-end overflow-hidden rounded-full bg-[#1b3a47]">
               <Figure look={profile.look} size={30} />
             </span>
             {flag(profile.country)} {profile.name}
           </button>
+          </div>
         </header>
 
         <section className="px-5 pb-6 pt-16 sm:px-10 sm:pt-24">
@@ -130,6 +136,7 @@ export function Landing() {
             <h1 className="font-display text-[clamp(40px,7vw,72px)] font-bold leading-[1.02] tracking-tight [text-wrap:balance]">
               PriBha <span className="text-gold">World</span>
             </h1>
+            <p className="mt-3 font-display text-[clamp(20px,3vw,30px)] font-semibold leading-tight text-white">Experience South Korea in VR — for real.</p>
             <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-white/90">
               Stand on real Korean streets. Walk Google Street View stop by stop, look around real 360° photos and videos, put your phone in a VR headset, chat with AI locals in Korean, and meet other travelers exploring right now.
             </p>
@@ -153,26 +160,47 @@ export function Landing() {
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {tour.destinations.map((d, i) => (
-                <article key={d.id} className="rounded-2xl bg-black/30 p-4 ring-1 ring-white/10">
-                  <div className="flex items-start gap-2">
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-vermilion text-[13px] font-bold">{i + 1}</span>
-                    <div className="min-w-0">
-                      <h3 className="text-[16px] font-semibold leading-tight">{d.name}</h3>
-                      <div className="font-kr text-[13px] text-white/65">{d.nativeName}</div>
+                <article key={d.id} className="overflow-hidden rounded-2xl bg-black/40 ring-1 ring-white/10">
+                  <button onClick={() => openExplorer(i, 'live')} className="group relative block h-32 w-full overflow-hidden" aria-label={`Watch ${d.name} live`}>
+                    {(() => {
+                      const f = d.live.find((x) => x.videoId);
+                      const t = f && feedThumb(f);
+                      return t ? <img src={t} alt="" loading="lazy" className="h-full w-full scale-110 object-cover transition-transform duration-700 group-hover:scale-125" /> : <div className="h-full w-full bg-[#173540]" />;
+                    })()}
+                    <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+                    {d.live.some((x) => x.kind === 'live') && (
+                      <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded bg-red-600 px-1.5 py-0.5 text-[11px] font-bold">
+                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" /> LIVE
+                      </span>
+                    )}
+                    <span className="absolute bottom-2 left-3 flex items-center gap-2 text-left">
+                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-vermilion text-[13px] font-bold">{i + 1}</span>
+                      <span>
+                        <span className="block text-[16px] font-semibold leading-tight">{d.name}</span>
+                        <span className="font-kr text-[13px] text-white/75">{d.nativeName}</span>
+                      </span>
+                    </span>
+                  </button>
+                  <div className="p-3.5">
+                    <p className="text-[14px] leading-snug text-white/75">{d.blurb}</p>
+                    <p className="mt-1 text-[12px] text-white/55">
+                      AI local: {GUIDES[d.local].name} — {GUIDES[d.local].role}
+                      {profile.stamps[d.id] && <span className="ml-1.5 text-gold">· Stamped {profile.stamps[d.id]}</span>}
+                    </p>
+                    <div className="mt-3 grid grid-cols-2 gap-1.5">
+                      <button onClick={() => openExplorer(i, 'street')} className="h-10 rounded-xl bg-vermilion text-[13px] font-medium">
+                        Street walk
+                      </button>
+                      <button onClick={() => openExplorer(i, 'live')} className="h-10 rounded-xl bg-white/90 text-[13px] font-medium text-ink">
+                        Live · Relax
+                      </button>
+                      <button onClick={() => (useReal.getState().open(i, 'street'), openVideo(d.videos[0]))} className="h-10 rounded-xl bg-white/15 text-[13px]">
+                        Guided 360° / VR
+                      </button>
+                      <button onClick={() => openExplorer(i, 'aerial')} className="h-10 rounded-xl bg-white/15 text-[13px]">
+                        Aerial
+                      </button>
                     </div>
-                  </div>
-                  <p className="mt-2 text-[14px] leading-snug text-white/75">{d.blurb}</p>
-                  <p className="mt-1 text-[12px] text-white/55">AI local: {GUIDES[d.local].name} — {GUIDES[d.local].role}</p>
-                  <div className="mt-3 flex gap-1.5">
-                    <button onClick={() => openExplorer(i, 'street')} className="h-10 flex-1 rounded-xl bg-vermilion text-[13px] font-medium">
-                      Street walk
-                    </button>
-                    <button onClick={() => (useReal.getState().open(i, 'street'), openVideo(d.videos[0]))} className="h-10 flex-1 rounded-xl bg-white/15 text-[13px]">
-                      Guided 360°
-                    </button>
-                    <button onClick={() => openExplorer(i, 'aerial')} className="h-10 flex-1 rounded-xl bg-white/15 text-[13px]">
-                      Aerial
-                    </button>
                   </div>
                 </article>
               ))}

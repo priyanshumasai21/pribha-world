@@ -17,6 +17,14 @@ A virtual travel explorer built only from **real places**: Google Street View, r
 
 ## Features
 
+**Experience South Korea in VR — for real.**
+
+- **Live · Relax mode (continuous, real motion):** 24/7 live cameras (Han River at Banpo Bridge, Haeundae Beach), 4K walking films and 360° videos, so people, traffic, the river and the waves are always moving. Live cameras embed by channel, so restarted streams keep working. Calm mode hides everything except the place. Nothing is drawn over the YouTube player.
+- **Practice mode:** after any Korean reply, tap *Say it*; speech recognition scores your pronunciation letter by letter (jamo) and answers 완벽해요 / 잘했어요 / 다시 해 봐요.
+- **Travel passport:** a Korean seal is stamped for each place you visit (any mode).
+- **Hanbok try-on** in the selfie cam (tap 한복 to cycle colours; it is included in photos), plus the big arm heart (머리 위 하트) gesture.
+- **Comfort & privacy** (Me → Comfort & privacy): larger text and controls, reduced motion, and private mode. In the traveler list you can also mute or block anyone.
+
 - **Modes:** Street walk (Google Street View — works with no key through Google's own embed; 5–7 tour stops per destination, W/S or autoplay hop between them), Guided tour (360° YouTube videos with a guide panel beside the player), and Aerial 360° (real drone/rooftop spheres from Wikimedia Commons).
 - **Sources:** Street View, real CC photo spheres (credited), or your own 360° photos and videos (with the WebGL 4K/8K enhancer).
 - **Controls:**

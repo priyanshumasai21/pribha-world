@@ -16,8 +16,8 @@ import { Effects } from './Effects';
 import { Joysticks } from './Joysticks';
 import { LocalDrawer } from './LocalDrawer';
 import { MiniMap, toggleMapEvent } from './MiniMap';
-import { MirrorCam, mirrorVideo } from './MirrorCam';
-import { connect, sendChat, setTalking, sharePosition, useSocial } from './social';
+import { MirrorCam, hanbokState, mirrorVideo } from './MirrorCam';
+import { blockPeer, connect, mutePeer, sendChat, setTalking, sharePosition, useSocial } from './social';
 import { SpherePano, enterCardboard, exitCardboard, sphereYawDeg, xrStore } from './SpherePano';
 import { StreetPano } from './StreetPano';
 import { axes, bus, useReal, type StreetSource } from './store';
@@ -129,7 +129,7 @@ function SocialPanel({ onClose }: { onClose: () => void }) {
         <div className="flex-1">
           <div className="text-[16px] font-semibold">Travelers</div>
           <div className="text-[12px] text-white/60">
-            {s.status === 'live' ? `${peers.length} here · ${s.globalCount} online` : s.status === 'connecting' ? 'Connecting…' : s.status === 'error' ? 'Couldn’t connect' : 'Offline'}
+            {s.status === 'live' ? `${peers.length} here · ${s.globalCount} online` : s.status === 'connecting' ? 'Connecting…' : s.status === 'error' ? 'Couldn’t connect' : s.status === 'private' ? 'Private mode — you’re invisible to others' : 'Offline'}
           </div>
         </div>
         <button onClick={onClose} aria-label="Close" className="grid h-10 w-10 place-items-center rounded-xl bg-white/10">
@@ -137,7 +137,8 @@ function SocialPanel({ onClose }: { onClose: () => void }) {
         </button>
       </div>
       <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 py-2">
-        {peers.length === 0 && <p className="text-[13px] text-white/55">No one else is exploring here right now. Share your link with friends to walk together!</p>}
+        {s.status === 'private' && <p className="text-[13px] text-white/55">Private mode is on (Me → Comfort & privacy). Turn it off to see and talk with other travelers.</p>}
+        {s.status !== 'private' && peers.length === 0 && <p className="text-[13px] text-white/55">No one else is exploring here right now. Share your link with friends to walk together!</p>}
         {peers.map((p) => (
           <div key={p.id} className={`w-24 shrink-0 rounded-2xl bg-white/5 p-1.5 text-center ring-1 ${p.talking ? 'ring-emerald-400' : 'ring-white/10'}`}>
             <div className="flex justify-center">{p.look && <Figure look={p.look} gesture={(p.gesture as never) ?? 'none'} size={44} />}</div>
@@ -145,6 +146,14 @@ function SocialPanel({ onClose }: { onClose: () => void }) {
               {flag(p.country)} {p.name}
             </div>
             {p.talking && <div className="text-[10px] text-emerald-300">speaking…</div>}
+            <div className="mt-1 flex justify-center gap-1">
+              <button onClick={() => mutePeer(p.id, !s.muted[p.id])} aria-pressed={!!s.muted[p.id]} className="h-7 rounded-md bg-white/10 px-1.5 text-[10px]">
+                {s.muted[p.id] ? 'Unmute' : 'Mute'}
+              </button>
+              <button onClick={() => blockPeer(p.id)} className="h-7 rounded-md bg-red-900/60 px-1.5 text-[10px]">
+                Block
+              </button>
+            </div>
           </div>
         ))}
       </div>
@@ -346,6 +355,15 @@ function capturePhoto(dest: RealDestination, filterCss: string, grade: { color: 
     ctx.scale(-1, 1);
     ctx.drawImage(v, 0, 0, sw, sh);
     ctx.restore();
+    const img = hanbokState.img;
+    if (hanbokState.color && img?.complete) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(x, y, sw, sh, 28);
+      ctx.clip();
+      ctx.drawImage(img, x, y + sh - sw * 0.6, sw, sw * 0.6);
+      ctx.restore();
+    }
     ctx.strokeStyle = 'rgba(255,255,255,.9)';
     ctx.lineWidth = 6;
     ctx.beginPath();
@@ -822,7 +840,7 @@ export function Explorer() {
       )}
 
       {canFilter && preset.grade.opacity > 0 && <div className="pointer-events-none absolute inset-0" style={{ background: preset.grade.color, mixBlendMode: preset.grade.blend, opacity: preset.grade.opacity }} />}
-      {canFilter && preset.effect && <Effects kind={preset.effect} />}
+      {canFilter && preset.effect && !profile.reduceMotion && <Effects kind={preset.effect} />}
       {flash && <div className="pointer-events-none absolute inset-0 bg-white" />}
 
       {/* ===== HUD ===== */}
@@ -842,12 +860,13 @@ export function Explorer() {
               <div className="font-display mt-0.5 text-[15px] font-bold leading-tight">{dest.name}</div>
               <div className="font-kr text-[13px] text-white/75">{dest.nativeName}</div>
             </div>
-            <div className="glass-dark flex rounded-2xl p-1" role="tablist" aria-label="Exploration mode">
+            <div className="glass-dark flex overflow-x-auto rounded-2xl p-1 no-scrollbar" role="tablist" aria-label="Exploration mode">
               {(
                 [
                   ['street', 'Street walk'],
                   ['guided', 'Guided tour'],
                   ['aerial', 'Aerial 360°'],
+                  ['live', 'Live · Relax'],
                 ] as const
               ).map(([m, l]) => (
                 <button

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Figure, type FigureGesture, type HairStyle, type Outfit } from '../realtour/GuideCharacter';
 import { COUNTRIES, HAIR_COLORS, SKIN_TONES, flag, useProfile } from '../state/profile';
-import { reannounce } from '../real/social';
+import { connect, disconnectAll, reannounce, useSocial } from '../real/social';
 
 const HAIR: [HairStyle, string][] = [
   ['short', 'Short'], ['fade', 'Short fade'], ['bob', 'Bob'], ['long', 'Long straight'], ['wavy', 'Wavy'],
@@ -121,6 +121,39 @@ export function AvatarCreator() {
               </label>
             </div>
           </div>
+          <fieldset className="space-y-2 rounded-2xl bg-white/5 p-3">
+            <legend className="px-1 text-[13px] font-medium text-white/80">Comfort & privacy</legend>
+            <div className="flex flex-wrap items-center gap-2 text-[13px]">
+              <span className="text-white/70">Text & controls size</span>
+              {[
+                [1, 'Normal'],
+                [1.15, 'Large'],
+                [1.3, 'Extra large'],
+              ].map(([v, l]) => (
+                <button key={v} onClick={() => p.update({ textScale: v as number })} aria-pressed={p.textScale === v} className={`h-9 rounded-lg px-3 ${p.textScale === v ? 'bg-white/90 text-ink' : 'bg-white/10'}`}>
+                  {l}
+                </button>
+              ))}
+            </div>
+            <label className="flex items-center gap-2 text-[13px]">
+              <input type="checkbox" checked={p.reduceMotion} onChange={(e) => p.update({ reduceMotion: e.target.checked })} className="h-5 w-5 accent-[#f0c05a]" />
+              Reduce motion (no zooms, rain or petals; videos still play)
+            </label>
+            <label className="flex items-center gap-2 text-[13px]">
+              <input
+                type="checkbox"
+                checked={p.privateMode}
+                onChange={(e) => {
+                  p.update({ privateMode: e.target.checked });
+                  const place = useSocial.getState().place;
+                  if (e.target.checked) disconnectAll();
+                  if (place) void connect(place);
+                }}
+                className="h-5 w-5 accent-[#f0c05a]"
+              />
+              Private mode — explore without appearing to other travelers
+            </label>
+          </fieldset>
           <button onClick={close} className="h-12 w-full rounded-2xl bg-vermilion font-medium">
             Done
           </button>

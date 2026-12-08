@@ -1,6 +1,6 @@
 import type { Persona } from './guide';
 
-export type FigureGesture = 'bow' | 'wave' | 'heart' | 'cheek' | 'vsign' | 'point' | 'none';
+export type FigureGesture = 'bow' | 'wave' | 'heart' | 'cheek' | 'bigheart' | 'vsign' | 'point' | 'none';
 export type HairStyle = 'bob' | 'short' | 'bun' | 'cap' | 'diver' | 'long' | 'wavy' | 'curly' | 'braids' | 'fade';
 export type Outfit = 'hanbok' | 'street' | 'tourist' | 'diver';
 
@@ -58,11 +58,13 @@ export function Figure({ look, walking = false, speaking = false, gesture = 'non
         .fig.g-heart .armR,.fig.g-vsign .armR{transform:rotate(-140deg) !important;transform-origin:78px 82px;animation:none !important}
         .fig.g-cheek .armR{transform:rotate(-165deg) !important;transform-origin:78px 82px;animation:none !important}
         .fig.g-cheek .armL{transform:rotate(165deg) !important;transform-origin:42px 82px;animation:none !important}
+        .fig.g-bigheart .armR{transform:rotate(-205deg) !important;transform-origin:78px 82px;animation:none !important}
+        .fig.g-bigheart .armL{transform:rotate(205deg) !important;transform-origin:42px 82px;animation:none !important}
         .fig .vs{opacity:0}.fig.g-vsign .vs{opacity:1}
         .fig .mouth{transform-origin:60px 58px}.fig.is-speaking .mouth{animation:ftalk .18s ease-in-out infinite alternate}
         .fig .blink{animation:fblink 4s infinite;transform-origin:60px 47px}
-        .fig .hearts{opacity:0}.fig.g-heart .hearts,.fig.g-cheek .hearts{opacity:1}
-        .fig.g-heart .hearts path,.fig.g-cheek .hearts path{animation:frise 1.6s ease-out infinite}
+        .fig .hearts{opacity:0}.fig.g-heart .hearts,.fig.g-cheek .hearts,.fig.g-bigheart .hearts{opacity:1}
+        .fig.g-heart .hearts path,.fig.g-cheek .hearts path,.fig.g-bigheart .hearts path{animation:frise 1.6s ease-out infinite}
         .fig .hearts path:nth-child(2){animation-delay:.5s}.fig .hearts path:nth-child(3){animation-delay:1s}
         @keyframes fbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
         @keyframes fstep{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}

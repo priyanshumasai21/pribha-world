@@ -6,6 +6,13 @@ export interface Profile {
   name: string;
   country: string; // ISO 3166-1 alpha-2, used for the flag
   look: Look;
+  /** Travel passport: destination id → ISO date of first visit. */
+  stamps: Record<string, string>;
+  /** Accessibility: root text scale (1, 1.15, 1.3) and reduced motion. */
+  textScale: number;
+  reduceMotion: boolean;
+  /** Private mode: explore without appearing to other travelers. */
+  privateMode: boolean;
 }
 
 export const SKIN_TONES = ['#f8d9c4', '#f1c9a5', '#e2b08a', '#d39a6a', '#b97f55', '#9a6340', '#7a4a2c', '#5a341f', '#3e2415'];
@@ -25,6 +32,10 @@ const DEFAULT: Profile = {
     face: 'oval',
     build: 'regular',
   },
+  stamps: {},
+  textScale: 1,
+  reduceMotion: typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches,
+  privateMode: false,
 };
 
 const load = (): Profile => {
@@ -41,13 +52,16 @@ interface ProfileState extends Profile {
   update: (p: Partial<Profile>) => void;
   setLook: (l: Partial<Look>) => void;
   openCreator: (open: boolean) => void;
+  stamp: (destId: string) => boolean;
+  passportOpen: boolean;
+  openPassport: (open: boolean) => void;
 }
 
 export const useProfile = create<ProfileState>((set, get) => {
   const persist = () => {
-    const { name, country, look } = get();
+    const { name, country, look, stamps, textScale, reduceMotion, privateMode } = get();
     try {
-      localStorage.setItem('pribha.profile', JSON.stringify({ name, country, look }));
+      localStorage.setItem('pribha.profile', JSON.stringify({ name, country, look, stamps, textScale, reduceMotion, privateMode }));
     } catch {
       /* ignore */
     }
@@ -64,6 +78,15 @@ export const useProfile = create<ProfileState>((set, get) => {
       persist();
     },
     openCreator: (creatorOpen) => set({ creatorOpen }),
+    passportOpen: false,
+    openPassport: (passportOpen) => set({ passportOpen }),
+    /** Returns true the first time a destination is stamped. */
+    stamp: (destId) => {
+      if (get().stamps[destId]) return false;
+      set((s) => ({ stamps: { ...s.stamps, [destId]: new Date().toISOString().slice(0, 10) } }));
+      persist();
+      return true;
+    },
   };
 });
 

@@ -33,9 +33,20 @@ export interface RealDestination {
   landmarks: { name: string; lat: number; lon: number }[];
   /** YouTube IDs of real 360° videos for the guided tour (see realtour/videos.ts). */
   videos: string[];
+  /** Continuous real moving footage for Live / Relax mode: 24/7 live cameras and 4K walks. */
+  live: LiveFeed[];
   places: PlaceKey[];
   local: GuideId;
   foods?: FoodItem[];
+}
+
+/** A real, moving YouTube feed: a live camera (by channel, so it survives stream restarts) or a recorded walk. */
+export interface LiveFeed {
+  label: string;
+  kind: 'live' | 'walk' | '360';
+  videoId?: string;
+  channelId?: string;
+  by: string;
 }
 
 export type TourStatus = 'live' | 'coming-soon';
