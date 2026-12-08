@@ -13,41 +13,27 @@ jobs:
         run: |
           mkdir -p out
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36"
-          curl -sSI -H "Origin: https://priyanshumasai21.github.io" "https://api.panoramax.xyz/api/search?bbox=126.97,37.57,126.99,37.59&limit=1" | grep -i "access-control\|^HTTP" > out/cors.txt || true
           python3 - <<'PY'
-          import json, urllib.request, urllib.parse
-          import time
+          import json, urllib.request, urllib.parse, time
           def get(u):
             for a in range(5):
               try:
-                time.sleep(3)
-                return json.load(urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'PriBhaWorld-probe/1.0'}),timeout=40))
+                time.sleep(2)
+                return json.load(urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'PriBhaWorld/1.0 (github.com/priyanshumasai21/pribha-world)'}),timeout=40))
               except Exception as e:
-                print('retry',e); time.sleep(10*(a+1))
+                print('retry',e); time.sleep(15*(a+1))
             return {}
-          D={'myeongdong':(37.5636,126.9826),'gyeongbokgung':(37.5796,126.977),'bukchon':(37.5826,126.9836),'yeouido':(37.5283,126.9335),'banpo':(37.5111,126.9958),'hongdae':(37.5536,126.9227),'namsan':(37.5512,126.9882),'haeundae':(35.1587,129.1604),'gamcheon':(35.0975,129.0106),'seongsan':(33.4589,126.9425),'jeju-olle':(33.4524,126.9278)}
-          out={}
-          first=None
+          D={'myeongdong':(37.5636,126.9826),'gyeongbokgung':(37.5796,126.977),'bukchon':(37.5826,126.9836),'yeouido':(37.5283,126.9335),'banpo':(37.5111,126.9958),'hongdae':(37.5536,126.9227),'namsan':(37.5512,126.9882),'haeundae':(35.1587,129.1604),'gamcheon':(35.0975,129.0106),'seongsan':(33.4589,126.9425)}
           for k,(la,lo) in D.items():
-            r=get(f'https://api.panoramax.xyz/api/search?bbox={lo-0.02},{la-0.02},{lo+0.02},{la+0.02}&limit=200')
-            fs=r.get('features',[])
-            if fs and not first: first=fs[0]
-            pano=[f for f in fs if (f['properties'].get('pers:interior_orientation') or {}).get('field_of_view')==360]
-            out[k]={'all':len(fs),'360':len(pano),'seq':len({f.get('collection') for f in pano}),'ex':[f['id'] for f in pano[:2]]}
-          json.dump(out,open('out/panoramax2.json','w'),indent=1)
-          json.dump(first,open('out/pmx_feature.json','w'),indent=1)
-          com={}
-          for q in ['Seoul 360 panorama','Gyeongbokgung 360','Myeongdong 360','Han River Seoul 360','Busan 360 panorama','Jeju 360 panorama','Seongsan Ilchulbong panorama','equirectangular Seoul','equirectangular Busan','equirectangular Jeju','Namsan Seoul Tower 360','Bukchon 360','Haeundae panorama','Gamcheon panorama']:
-            p=dict(action='query',format='json',generator='search',gsrsearch=q+' filetype:bitmap',gsrnamespace='6',gsrlimit='100',prop='imageinfo|coordinates',iiprop='size')
-            r=get('https://commons.wikimedia.org/w/api.php?'+urllib.parse.urlencode(p))
-            pg=list((r.get('query') or {}).get('pages',{}).values())
-            eq=[(x['title'],x.get('coordinates',[{}])[0].get('lat'),x.get('coordinates',[{}])[0].get('lon')) for x in pg if x.get('imageinfo') and x['imageinfo'][0]['width']>=3000 and abs(x['imageinfo'][0]['width']/x['imageinfo'][0]['height']-2)<0.03]
-            com[q]=eq
-          json.dump(com,open('out/commons2.json','w'),indent=1,ensure_ascii=False)
-          print(json.dumps(out)); print(json.dumps(first)[:3000]); [print('COM',k,len(v),v[:8]) for k,v in com.items()]
+            for rad in ('3km','8km'):
+              p=dict(action='query',format='json',generator='search',gsrsearch=f'filew:>2999 nearcoord:{rad},{la},{lo}',gsrnamespace='6',gsrlimit='500',prop='imageinfo|coordinates',iiprop='size')
+              r=get('https://commons.wikimedia.org/w/api.php?'+urllib.parse.urlencode(p))
+              pg=list((r.get('query') or {}).get('pages',{}).values())
+              eq=[x['title'][5:50] for x in pg if x.get('imageinfo') and abs(x['imageinfo'][0]['width']/x['imageinfo'][0]['height']-2)<0.03]
+              print('NC',k,rad,len(pg),len(eq),eq[:4])
           PY
           rm -f out/body.html
       - name: Save results
         run: |
           git config user.name probe-bot; git config user.email probe@users.noreply.github.com
-          git add out && git commit -m "probe results" && git push
+          git add -A out; git commit --allow-empty -m "probe results" && git push
