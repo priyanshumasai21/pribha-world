@@ -64,7 +64,18 @@ src/
 
 **Coordinate frame:** each destination's origin is the landmark at ground level, with +Y up, +Z north and +X west. This is the frame `ReorientationPlugin` gives the Google tiles, so the same camera shots work in both modes.
 
-## Real 360° places (new)
+## Real 360° walking tours with a guide (new)
+
+**Real 360° walking tour with a guide** (landing screen) plays real 360° walking-tour footage through **YouTube's official embedded player** while an animated guide walks beside the video:
+
+- **Built-in tours:** LEO SCOTIA's 4K Seoul walking tour, Seoul Metropolitan Government's *SEOUL 360: Seoullo 7017*, and Busan City's (*Dynamic Busan*) 360° videos. **Add any YouTube 360° video** by pasting its link, or **search YouTube** (needs your Google key with *YouTube Data API v3* enabled).
+- **Controls:** Space/K walk/stop · A/D or ←/→ look left/right · Q/E or ↓/↑ look down/up · +/− zoom · 0 reset · J/L ±10 s · R walking speed · G gyroscope · F fullscreen · T talk · N next tour · drag the video. On-screen look pad and zoom for touch. **VR** opens the video in the YouTube app (Cardboard / headsets).
+- **Your guide** (Minji the student, Mr. Park the historian, or Auntie Kim the street-food vendor) walks while the video plays, narrates each place as the tour progresses, and speaks Korean phrases out loud (Web Speech, ko-KR).
+- **Talk to the guide** by text or voice (mic, in English, Hindi, Spanish, French, Japanese or Korean). Replies come as a **meaning card**: Korean (Hangul) + romanization + 🔊 pronunciation + translation + cultural nuance (jondaetmal vs banmal, etiquette). Works **offline** with a built-in phrase engine; add a **Gemini API key** in Guide settings (or `VITE_GEMINI_API_KEY`) for free conversation.
+
+Nothing is drawn over the YouTube player — the guide and controls sit beside it, as YouTube's API policies require. Videos stay on YouTube and their creators keep all rights.
+
+## Real 360° places
 
 **Explore real places in 360°** on the landing screen, or **Real 360°** in the 3D HUD, opens a full-screen explorer that shows **real photography** instead of 3D models:
 

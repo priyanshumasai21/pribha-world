@@ -9,6 +9,7 @@ import { MORE_TOURS, REAL_TOUR } from './realTour';
 import { SpherePano, xrStore } from './SpherePano';
 import { StreetPano } from './StreetPano';
 import { axes, bus, useReal, type RealSource } from './store';
+import { useVideoTour } from '../realtour/store';
 
 const isTouch = () => matchMedia('(pointer: coarse)').matches;
 const isTyping = () => {
@@ -492,6 +493,9 @@ export function RealExplorer() {
             </TopBtn>
             <TopBtn onClick={toggleFullscreen} label="Fullscreen (F)">
               <Icon d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+            </TopBtn>
+            <TopBtn onClick={() => useVideoTour.getState().open()} label="Real 360° video tours with a guide">
+              <span className="text-[12px] font-bold">▶ 360° video</span>
             </TopBtn>
             <TopBtn onClick={r.toggleHelp} label="Controls (H)" active={r.help}>
               <Icon d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5M12 18h.01" />

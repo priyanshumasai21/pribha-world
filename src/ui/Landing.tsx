@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useWorld } from '../state/store';
 import { useTour } from '../state/tour';
 import { useReal } from '../real/store';
+import { useVideoTour } from '../realtour/store';
 import { COMING_SOON, TOURS } from '../tours/registry';
 import type { Tour } from '../tours/types';
 import { LogoMark, Wordmark } from './Logo';
@@ -20,6 +21,7 @@ function LiveTourCard({ tour }: { tour: Tour }) {
   const enter = useWorld((s) => s.enter);
   const startTour = useTour((s) => s.start);
   const openReal = useReal((s) => s.open);
+  const openVideoTour = useVideoTour((s) => s.open);
   return (
     <article className="glass relative w-[min(86vw,400px)] shrink-0 snap-start overflow-hidden rounded-3xl p-5">
       <div
@@ -50,11 +52,18 @@ function LiveTourCard({ tour }: { tour: Tour }) {
         ))}
       </ol>
       <button
-        onClick={() => openReal(0)}
+        onClick={() => openVideoTour()}
         className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-vermilion font-medium text-white shadow-lg shadow-vermilion/30 transition hover:brightness-110 active:scale-[.98]"
       >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+        Real 360° walking tour with a guide
+      </button>
+      <button
+        onClick={() => openReal(0)}
+        className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-white/25 bg-white/10 font-medium text-white transition hover:bg-white/15 active:scale-[.98]"
+      >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3 12h18" /></svg>
-        Explore real places in 360°
+        Street View & 360° photos
       </button>
       <button
         onClick={() => enter(tour.id)}

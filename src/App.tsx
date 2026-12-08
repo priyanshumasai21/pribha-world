@@ -11,6 +11,8 @@ import { useTour } from './state/tour';
 import { TourPlayer } from './ui/TourPlayer';
 import { RealExplorer } from './real/RealExplorer';
 import { useReal } from './real/store';
+import { RealTour } from './realtour/RealTour';
+import { useVideoTour } from './realtour/store';
 
 /** Screen-space colour grade so lighting presets also tint Google's photographic tiles. */
 function Grade() {
@@ -51,15 +53,17 @@ export function App() {
   const screen = useWorld((s) => s.screen);
   const touring = useTour((s) => s.active);
   const real = useReal((s) => s.active);
+  const videoTour = useVideoTour((s) => s.active);
   useEffect(() => {
     void usePanos.getState().load();
   }, []);
   return (
     <>
-      <WorldCanvas paused={real} />
+      <WorldCanvas paused={real || videoTour} />
       <Grade />
       {touring ? <TourPlayer /> : screen === 'landing' ? <Landing /> : <Hud />}
-      {real && <RealExplorer />}
+      {real && !videoTour && <RealExplorer />}
+      {videoTour && <RealTour />}
       <TilesToast />
       <Studio />
       <PanoViewer />
