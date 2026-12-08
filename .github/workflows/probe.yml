@@ -3,35 +3,57 @@ on:
   push:
     branches: [probe]
 permissions:
-  contents: read
+  contents: write
 jobs:
-  probe:
+  fetch:
     runs-on: ubuntu-latest
     steps:
-      - name: Check videos
+      - uses: actions/checkout@v4
+      - name: Fetch CC 360 photos for world reconstruction
         run: |
           python3 - <<'PY'
-          import json, urllib.request, re, time
-          UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36','Accept-Language':'en-US,en;q=0.9','Cookie':'CONSENT=YES+1; SOCS=CAI'}
-          ids="FymAubx1lGk Xo9j3F7FECU QWEAyUQ9iy8 iZTnVTxnBFk whnCOiunrfo -LQVnwz2EdM 1r2Hv53CiLo MRiSOWBY2HY 3h-WFVLqJ4I 1_CIt11CgWQ waWQGsQO7Vs Dzu-3wzfEUE c2FnqEqz6NE 2h-hEOD7G1k 5gVrWGRZo9s eiTmW0ArFtM mVH5ZrIghHU xVTsmnNS4Bg iaMwYmuhggI PLJpnMJ8TAw J01B-fX2Ejc 9o-4bv6AsB8".split()
-          for i in ids:
-            out=[i]
-            try:
-              r=urllib.request.urlopen(urllib.request.Request(f'https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v={i}',headers=UA),timeout=20)
-              j=json.load(r); out+=['EMBED_OK',j['title'][:60],j['author_name'][:30]]
-            except Exception as e: out+=['OEMBED',str(e)[:40]]
-            try:
-              h=urllib.request.urlopen(urllib.request.Request(f'https://www.youtube.com/watch?v={i}',headers=UA),timeout=20).read().decode('utf8','ignore')
-              proj=sorted(set(re.findall(r'"projectionType":"([A-Z_]+)"',h)))
-              live='"isLiveContent":true' in h; nowlive='"isLive":true' in h
-              playable=re.search(r'"playabilityStatus":\{"status":"([A-Z_]+)"',h)
-              emb=re.search(r'"playableInEmbed":(true|false)',h)
-              out+=['proj=%s'%proj,'liveContent=%s'%live,'liveNow=%s'%nowlive,'status=%s'%(playable.group(1) if playable else '?'),'embed=%s'%(emb.group(1) if emb else '?')]
-            except Exception as e: out+=['WATCH',str(e)[:40]]
-            print(' | '.join(out)); time.sleep(1)
-          for handle in ['@BusanHaeundaeLive','@BusanHaeundaeLive/live','channel/UCQKQTgZJo3PlxA-9V1Z51XA/live']:
-            try:
-              h=urllib.request.urlopen(urllib.request.Request(f'https://www.youtube.com/{handle}',headers=UA),timeout=20).read().decode('utf8','ignore')
-              print(handle,'channelId',sorted(set(re.findall(r'"(?:channelId|externalId)":"(UC[\w-]{22})"',h)))[:3],'videoIds',re.findall(r'"videoId":"([\w-]{11})"',h)[:3],'isLive','"isLive":true' in h)
-            except Exception as e: print(handle,'ERR',e)
+          import json, urllib.request, urllib.parse, time, os, math
+          H={'User-Agent':'PriBhaWorld/1.0 (github.com/priyanshumasai21/pribha-world)'}
+          def get(u):
+            for a in range(5):
+              try:
+                time.sleep(1.5); return urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=60)
+              except Exception as e: print('retry',e); time.sleep(10*(a+1))
+          def q(p): return json.load(get('https://commons.wikimedia.org/w/api.php?'+urllib.parse.urlencode(dict(format='json',action='query',**p))))
+          def hav(a,b,c,d):
+            R=6371000; p1,p2=math.radians(a),math.radians(c); dp=p2-p1; dl=math.radians(d-b)
+            return 2*R*math.asin(math.sqrt(math.sin(dp/2)**2+math.cos(p1)*math.cos(p2)*math.sin(dl/2)**2))
+          PLACES={'myeongdong':(37.5636,126.9826),'gyeongbokgung':(37.5796,126.977),'namsan':(37.5512,126.9882)}
+          os.makedirs('worlds-src',exist_ok=True); meta={}
+          for key,(la,lo) in PLACES.items():
+            ids=set()
+            for s in [f'Mapillary nearcoord:3km,{la},{lo}', f'filew:>2999 nearcoord:3km,{la},{lo}', f'hastemplate:Pano360 nearcoord:5km,{la},{lo}']:
+              r=q(dict(generator='search',gsrsearch=s,gsrnamespace='6',gsrlimit='500',prop='imageinfo',iiprop='size'))
+              for pg in (r.get('query') or {}).get('pages',{}).values():
+                ii=(pg.get('imageinfo') or [{}])[0]
+                if ii.get('width',0)>=3000 and abs(ii['width']/ii['height']-2)<0.04: ids.add(pg['pageid'])
+            ids=list(ids)[:150]; cands=[]
+            for i in range(0,len(ids),50):
+              r=q(dict(pageids='|'.join(map(str,ids[i:i+50])),prop='imageinfo|coordinates',iiprop='url|size|extmetadata',iiurlwidth='2400',iiextmetadatafilter='Artist|LicenseShortName|DateTimeOriginal'))
+              for pg in r['query']['pages'].values():
+                c=(pg.get('coordinates') or [None])[0]; ii=pg['imageinfo'][0]
+                if not c: continue
+                m=ii.get('extmetadata',{})
+                cands.append(dict(title=pg['title'],lat=c['lat'],lon=c['lon'],d=hav(la,lo,c['lat'],c['lon']),thumb=ii.get('thumburl',ii['url']),page=ii['descriptionurl'],artist=m.get('Artist',{}).get('value',''),license=m.get('LicenseShortName',{}).get('value',''),date=m.get('DateTimeOriginal',{}).get('value','')))
+            cands.sort(key=lambda c:c['d'])
+            # cluster: nearest photo, then its neighbours within 120 m (overlapping views of one spot)
+            if not cands: print(key,'none'); continue
+            seed=cands[0]; group=[c for c in cands if hav(seed['lat'],seed['lon'],c['lat'],c['lon'])<120][:8]
+            print(key, len(cands), 'nearest', round(seed['d']), 'm; group', len(group))
+            meta[key]=[]
+            for n,c in enumerate(group):
+              fn=f'worlds-src/{key}-{n}.jpg'
+              open(fn,'wb').write(get(c['thumb']).read())
+              c['file']=fn; c['bytes']=os.path.getsize(fn); meta[key].append(c)
+              print('  ',fn,c['bytes'],c['title'][5:70],c['license'],round(c['d']))
+          json.dump(meta,open('worlds-src/meta.json','w'),indent=1,ensure_ascii=False)
           PY
+      - name: Commit
+        run: |
+          git config user.name probe-bot; git config user.email probe@users.noreply.github.com
+          git add worlds-src && git commit -m "CC 360 sources for worlds" && git push
