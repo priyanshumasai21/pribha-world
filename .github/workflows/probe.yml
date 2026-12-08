@@ -1,0 +1,51 @@
+name: probe
+on:
+  push:
+    branches: [probe]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe sources
+        run: |
+          mkdir -p out
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36"
+          for u in \
+            "https://maps.google.com/maps?layer=c&cbll=37.5636,126.9826&cbp=12,0,0,0,0&output=svembed" \
+            "https://www.google.com/maps?layer=c&cbll=37.5636,126.9826&cbp=12,0,0,0,0&output=svembed" \
+            "https://maps.google.com/maps?q=37.5636,126.9826&layer=c&cbll=37.5636,126.9826&output=svembed" \
+            "https://maps.google.com/maps?q=37.5636,126.9826&z=17&output=embed" ; do
+            echo "=== $u" >> out/google.txt
+            curl -sSL -A "$UA" -D - -o out/body.html "$u" | grep -iE "^HTTP|x-frame|content-security|location" >> out/google.txt || true
+            echo "size $(wc -c < out/body.html)" >> out/google.txt
+            grep -oiE "(streetview|panoid|pano=|error[^<]{0,60}|initEmbed|APP_INITIALIZATION_STATE)" out/body.html | sort | uniq -c | head -20 >> out/google.txt || true
+          done
+          python3 - <<'PY'
+          import json, urllib.request, urllib.parse
+          D={'myeongdong':(37.5636,126.9826),'gyeongbokgung':(37.5796,126.977),'bukchon':(37.5826,126.9836),'yeouido':(37.5283,126.9335),'banpo':(37.5111,126.9958),'hongdae':(37.5536,126.9227),'namsan':(37.5512,126.9882),'haeundae':(35.1587,129.1604),'gamcheon':(35.0975,129.0106),'seongsan':(33.4589,126.9425)}
+          res={}
+          for k,(la,lo) in D.items():
+            p=dict(action='query',format='json',generator='geosearch',ggscoord=f'{la}|{lo}',ggsradius='10000',ggsnamespace='6',ggslimit='500',prop='imageinfo',iiprop='url|size')
+            r=json.load(urllib.request.urlopen(urllib.request.Request('https://commons.wikimedia.org/w/api.php?'+urllib.parse.urlencode(p),headers={'User-Agent':'PriBhaWorld-probe/1.0'})))
+            pg=list((r.get('query') or {}).get('pages',{}).values())
+            eq=[x['title'] for x in pg if x.get('imageinfo') and x['imageinfo'][0]['width']>=3000 and abs(x['imageinfo'][0]['width']/x['imageinfo'][0]['height']-2)<0.02]
+            res[k]={'total':len(pg),'equirect':len(eq),'sample':eq[:8]}
+          json.dump(res,open('out/commons.json','w'),indent=1)
+          # Panoramax
+          out={}
+          for k,(la,lo) in D.items():
+            try:
+              u=f'https://api.panoramax.xyz/api/search?bbox={lo-0.01},{la-0.01},{lo+0.01},{la+0.01}&limit=50'
+              r=json.load(urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'probe'}),timeout=30))
+              out[k]=len(r.get('features',[]))
+            except Exception as e: out[k]=str(e)[:80]
+          json.dump(out,open('out/panoramax.json','w'),indent=1)
+          PY
+          rm -f out/body.html
+      - name: Save results
+        run: |
+          git config user.name probe-bot; git config user.email probe@users.noreply.github.com
+          git add out && git commit -m "probe results" && git push
