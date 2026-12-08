@@ -29,9 +29,8 @@ jobs:
           BASE_PATH: /${{ github.event.repository.name }}/
           # Optional: add this secret in Settings → Secrets and variables → Actions
           VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
+      # Pages must be enabled once in Settings → Pages → Source: GitHub Actions
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
