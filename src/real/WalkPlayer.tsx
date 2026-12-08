@@ -142,6 +142,13 @@ export function WalkPlayer({ videoId, is360, onNext }: { videoId: string; is360:
       if (['w', 's', 'a', 'd', 'q', 'e', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift', '=', '+', '-'].includes(k)) {
         if (k.startsWith('arrow')) e.preventDefault();
         keys.current.add(k);
+        // a single tap still turns / looks a little
+        if (!e.repeat) {
+          if (k === 'a' || k === 'arrowleft') look(-12, 0);
+          if (k === 'd' || k === 'arrowright') look(12, 0);
+          if (k === 'q') look(0, -8);
+          if (k === 'e') look(0, 8);
+        }
       }
     };
     const up = (e: KeyboardEvent) => keys.current.delete(e.key.toLowerCase());
@@ -160,13 +167,15 @@ export function WalkPlayer({ videoId, is360, onNext }: { videoId: string; is360:
       window.removeEventListener('blur', blur);
       window.removeEventListener('focus', focus);
     };
-  }, []);
+  }, [look]);
 
   /* ---------- touch / mouse buttons ---------- */
   const hold = (k: string) => ({
     onPointerDown: (e: React.PointerEvent) => {
       (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
       keys.current.add(k);
+      if (k === 'a') look(-12, 0);
+      if (k === 'd') look(12, 0);
     },
     onPointerUp: () => keys.current.delete(k),
     onPointerCancel: () => keys.current.delete(k),
