@@ -1,0 +1,105 @@
+import type { Tour } from '../types';
+import { GyeongbokgungScene, HaeundaeScene, NamsanScene, SeongsanScene, YeouidoScene } from './scenes';
+
+/**
+ * Tour 01 — South Korea.
+ * Shots are in the landmark's local frame (metres): +Y up, +Z north, +X west.
+ */
+export const southKorea: Tour = {
+  id: 'south-korea',
+  index: 1,
+  country: 'South Korea',
+  nativeCountry: '대한민국',
+  tagline: 'Seoul skylines, royal palaces, Busan surf and Jeju volcanoes.',
+  status: 'live',
+  accent: ['#d6452f', '#1f5fa8'],
+  destinations: [
+    {
+      id: 'namsan',
+      name: 'Namsan Tower & Myeongdong',
+      nativeName: 'N서울타워 · 명동',
+      city: 'Seoul',
+      blurb: 'The tower crowns Namsan; Myeongdong’s shopping lanes spread out below.',
+      lat: 37.5512,
+      lon: 126.9882,
+      ellipsoidHeight: 262,
+      aerial: { position: [420, -40, 1250], lookAt: [0, 110, 0] },
+      street: { position: [280, -233, 1380], lookAt: [0, 140, 0] },
+      streetViewSpots: [
+        { label: 'Myeongdong-gil shopping street', lat: 37.5609, lon: 126.9856, heading: 180 },
+        { label: 'N Seoul Tower plaza', lat: 37.5513, lon: 126.9879, heading: 60, pitch: 25 },
+        { label: 'Namsan Park lookout', lat: 37.5530, lon: 126.9850, heading: 330 },
+      ],
+      FallbackScene: NamsanScene,
+    },
+    {
+      id: 'gyeongbokgung',
+      name: 'Gyeongbokgung Palace',
+      nativeName: '경복궁',
+      city: 'Seoul',
+      blurb: 'The main royal palace of the Joseon dynasty, under Bugaksan mountain.',
+      lat: 37.5796,
+      lon: 126.977,
+      ellipsoidHeight: 61,
+      aerial: { position: [-120, 210, -680], lookAt: [0, 0, -40] },
+      street: { position: [0, 1.7, -560], lookAt: [0, 14, -415] },
+      streetViewSpots: [
+        { label: 'Gwanghwamun Square', lat: 37.5733, lon: 126.9769, heading: 0, pitch: 5 },
+        { label: 'Geunjeongjeon courtyard', lat: 37.5781, lon: 126.977, heading: 0, pitch: 8 },
+        { label: 'Gyeonghoeru pavilion', lat: 37.5797, lon: 126.9754, heading: 270 },
+      ],
+      FallbackScene: GyeongbokgungScene,
+    },
+    {
+      id: 'yeouido',
+      name: 'Yeouido Han River Park',
+      nativeName: '여의도 한강공원',
+      city: 'Seoul',
+      blurb: 'Riverside lawns, cherry-blossom avenues and the Yeouido skyline.',
+      lat: 37.5284,
+      lon: 126.9343,
+      ellipsoidHeight: 33,
+      aerial: { position: [-100, 170, 700], lookAt: [100, 60, -350] },
+      street: { position: [0, 3.5, 38], lookAt: [-420, 8, 300] },
+      streetViewSpots: [
+        { label: 'Hangang riverside promenade', lat: 37.5283, lon: 126.9335, heading: 60 },
+        { label: 'Yunjung-ro cherry-blossom road', lat: 37.5296, lon: 126.9204, heading: 90 },
+      ],
+      FallbackScene: YeouidoScene,
+    },
+    {
+      id: 'haeundae',
+      name: 'Haeundae Beach',
+      nativeName: '해운대 해수욕장',
+      city: 'Busan',
+      blurb: 'Busan’s famous crescent of sand beneath a wall of skyscrapers.',
+      lat: 35.1587,
+      lon: 129.1604,
+      ellipsoidHeight: 30,
+      aerial: { position: [320, 170, -680], lookAt: [-260, 60, 200] },
+      street: { position: [0, 2, -20], lookAt: [-780, 120, 140] },
+      streetViewSpots: [
+        { label: 'Haeundae beachfront', lat: 35.1592, lon: 129.1601, heading: 170 },
+        { label: 'Dongbaek Island coastal walk', lat: 35.1535, lon: 129.1522, heading: 120 },
+      ],
+      FallbackScene: HaeundaeScene,
+    },
+    {
+      id: 'seongsan',
+      name: 'Seongsan Ilchulbong',
+      nativeName: '성산일출봉',
+      city: 'Jeju Island',
+      blurb: '“Sunrise Peak” — a tuff cone rising straight out of the sea.',
+      lat: 33.4581,
+      lon: 126.9425,
+      ellipsoidHeight: 28,
+      aerial: { position: [700, 430, -560], lookAt: [0, 100, 0] },
+      street: { position: [520, 8, -140], lookAt: [0, 150, 0] },
+      streetViewSpots: [
+        { label: 'Seongsan Ilchulbong trail entrance', lat: 33.4600, lon: 126.9371, heading: 90, pitch: 15 },
+        { label: 'Gwangchigi Beach', lat: 33.4524, lon: 126.9278, heading: 60 },
+      ],
+      FallbackScene: SeongsanScene,
+    },
+  ],
+};
