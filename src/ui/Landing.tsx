@@ -47,7 +47,7 @@ function Keys() {
   const [ai, setAi] = useState('');
   const [fs, setFs] = useState('');
   const rows = [
-    { on: !!w.apiKey, name: 'Google key', what: 'Street View walking + YouTube 360° search (enable Maps JavaScript API & YouTube Data API v3)' },
+    { on: !!w.apiKey, name: 'Google key', what: 'Optional — Street View already works without it. Adds WASD/joystick walking, live mini-map tracking and YouTube 360° search (enable Maps JavaScript API & YouTube Data API v3)' },
     { on: !!v.geminiKey, name: 'Gemini key', what: 'Free conversation with AI locals + chat translation' },
     { on: !!w.freesoundKey, name: 'Freesound key', what: 'Binaural real field-recording soundscapes' },
   ];
@@ -56,7 +56,7 @@ function Keys() {
       <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-3 text-left">
         <div className="flex-1">
           <div className="font-medium">Unlock everything</div>
-          <div className="text-[13px] text-white/60">{rows.filter((r) => r.on).length} of 3 free keys added · real photos, 360° videos and AI locals work without any</div>
+          <div className="text-[13px] text-white/60">{rows.filter((r) => r.on).length} of 3 optional keys · Street View, 360° photos & videos, VR headset mode and AI locals all work without any</div>
         </div>
         <span className="text-celadon">{open ? 'Close' : 'Set up'}</span>
       </button>
@@ -131,7 +131,7 @@ export function Landing() {
               PriBha <span className="text-gold">World</span>
             </h1>
             <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-white/90">
-              Stand on real Korean streets. Walk Street View, look around real 360° photos and videos, chat with AI locals in Korean, and meet other travelers exploring right now.
+              Stand on real Korean streets. Walk Google Street View stop by stop, look around real 360° photos and videos, put your phone in a VR headset, chat with AI locals in Korean, and meet other travelers exploring right now.
             </p>
             <p className="mt-2 text-[14px] text-white/65">Created by Priyanshu Bhatia</p>
           </div>

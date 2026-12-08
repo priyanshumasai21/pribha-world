@@ -10,7 +10,7 @@ const angleDiff = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180
  * Real Google Street View, driven by PriBha's own controls (WASD, joysticks, autoplay, mini-map).
  * Google's viewer draws the imagery, ground arrows, logo and terms; nothing is copied or altered.
  */
-export function StreetPano({ lat, lon, heading, pitch = 0, onFail }: { lat: number; lon: number; heading: number; pitch?: number; onFail: (msg: string) => void }) {
+function StreetPanoApi({ lat, lon, heading, pitch = 0, onFail }: { lat: number; lon: number; heading: number; pitch?: number; onFail: (msg: string) => void }) {
   const apiKey = useWorld((s) => s.apiKey);
   const gyro = useReal((s) => s.gyro);
   const setGeo = useReal((s) => s.setGeo);
@@ -54,10 +54,7 @@ export function StreetPano({ lat, lon, heading, pitch = 0, onFail }: { lat: numb
   };
 
   useEffect(() => {
-    if (!apiKey) {
-      onFail('Add your Google Maps key on the home screen to walk real streets with Street View.');
-      return;
-    }
+    if (!apiKey) return onFail('nokey');
     let live = true;
     loadMaps(apiKey)
       .then((maps) => {
@@ -142,4 +139,50 @@ export function StreetPano({ lat, lon, heading, pitch = 0, onFail }: { lat: numb
       )}
     </>
   );
+}
+
+/** Google's own keyless Street View embed (the same one "Share → Embed a map" gives you). */
+export const streetEmbedUrl = (lat: number, lon: number, heading = 0, pitch = 0) =>
+  `https://www.google.com/maps/embed?origin=mfe&pb=!6m7!1m6!2m2!1d${lat.toFixed(6)}!2d${lon.toFixed(6)}!3f${Math.round(heading)}!4f${Math.round(pitch)}!5f0.8`;
+
+function StreetEmbed({ lat, lon, heading, pitch = 0 }: { lat: number; lon: number; heading: number; pitch?: number }) {
+  const setGeo = useReal((s) => s.setGeo);
+  const [loaded, setLoaded] = useState(false);
+  const src = streetEmbedUrl(lat, lon, heading, pitch);
+  useEffect(() => {
+    setLoaded(false);
+    setGeo({ lat, lon, heading });
+  }, [src, lat, lon, heading, setGeo]);
+  useEffect(() => {
+    useReal.setState({ svEmbed: true });
+    return () => useReal.setState({ svEmbed: false });
+  }, []);
+  return (
+    <>
+      <iframe
+        key={src}
+        title="Google Street View"
+        src={src}
+        onLoad={() => setLoaded(true)}
+        className="absolute inset-0 h-full w-full border-0 bg-black"
+        allow="accelerometer; gyroscope; fullscreen"
+        allowFullScreen
+        referrerPolicy="no-referrer-when-downgrade"
+      />
+      {!loaded && <div className="pointer-events-none absolute inset-0 grid place-items-center text-[15px] text-white/75">Opening Street View…</div>}
+    </>
+  );
+}
+
+/**
+ * Real Google Street View. With a Maps key it is driven by PriBha's own controls (WASD, joysticks,
+ * autoplay, mini-map). Without one (or if the key fails) Google's free embed is used instead:
+ * drag to look, click the arrows on the street to walk, and W/S or autoplay hop between tour stops.
+ */
+export function StreetPano(props: { lat: number; lon: number; heading: number; pitch?: number; onFail: (msg: string) => void }) {
+  const apiKey = useWorld((s) => s.apiKey);
+  const [embed, setEmbed] = useState(!apiKey);
+  useEffect(() => setEmbed(!apiKey), [apiKey]);
+  if (embed) return <StreetEmbed {...props} />;
+  return <StreetPanoApi {...props} onFail={() => setEmbed(true)} />;
 }

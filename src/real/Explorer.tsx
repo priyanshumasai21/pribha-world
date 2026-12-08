@@ -18,7 +18,7 @@ import { LocalDrawer } from './LocalDrawer';
 import { MiniMap, toggleMapEvent } from './MiniMap';
 import { MirrorCam, mirrorVideo } from './MirrorCam';
 import { connect, sendChat, setTalking, sharePosition, useSocial } from './social';
-import { SpherePano, sphereYawDeg, xrStore } from './SpherePano';
+import { SpherePano, enterCardboard, exitCardboard, sphereYawDeg, xrStore } from './SpherePano';
 import { StreetPano } from './StreetPano';
 import { axes, bus, useReal, type StreetSource } from './store';
 
@@ -379,6 +379,7 @@ const HELP: [string, string][] = [
   ['+ / − / scroll', 'Zoom (up to 4×)'],
   ['Drag · pinch', 'Look around · zoom'],
   ['Click ground arrows', 'Walk (Street View)'],
+  ['W / S (no Google key)', 'Next / previous tour stop — click the street first to walk inside Street View'],
   ['1 – 6', 'Jump to a destination'],
   ['Space', 'Auto-walk with storytelling captions'],
   ['J', 'Guided 360° video tour'],
@@ -387,7 +388,7 @@ const HELP: [string, string][] = [
   ['L', 'Expand mini-map'],
   ['T', 'Talk to the AI local'],
   ['C · hold X', 'Travelers chat · push-to-talk'],
-  ['G · V · R', 'Gyroscope · VR · AR portal'],
+  ['G · V · R', 'Gyroscope · VR (Quest / Vision Pro, or phone in a Cardboard-style headset — look down to walk) · AR portal'],
   ['F', 'Fullscreen'],
   ['?', 'This help'],
   ['Esc', 'Close panel / leave'],
@@ -494,9 +495,24 @@ export function Explorer() {
       if (!ctl) return;
       if (!ctl.step(1)) ctl.rotate(50, 0);
       useReal.getState().advance();
-    }, source === 'street' ? 2800 : 9000);
+    }, source === 'street' ? (r.svEmbed ? 14000 : 2800) : 9000);
     return () => window.clearInterval(id);
-  }, [r.autoplay, source]);
+  }, [r.autoplay, source, r.svEmbed]);
+
+  /* ---------- keyless Street View embed: W/S, joystick and autoplay hop between tour stops ---------- */
+  useEffect(() => {
+    if (!r.svEmbed || source !== 'street') return;
+    const n = dest.streetSpots.length;
+    const hop = (dir: number) => {
+      setJumpTo(null);
+      setSpot((i) => (i + (dir > 0 ? 1 : -1) + n) % n);
+      return true;
+    };
+    bus.ctl = { rotate: () => {}, zoom: () => {}, step: hop, strafe: hop };
+    return () => {
+      bus.ctl = null;
+    };
+  }, [r.svEmbed, source, dest]);
   const caption = r.autoplay && r.captions && lines.length ? lines[Math.floor(r.step / 3) % lines.length] : null;
 
   /* ---------- spatial audio follows your heading ---------- */
@@ -533,12 +549,31 @@ export function Explorer() {
     flashNote(!r.gyro ? 'Gyroscope on — move your phone to look around' : 'Gyroscope off');
   };
   const xr = async (mode: 'vr' | 'ar') => {
-    if (source === 'street') return flashNote(`${mode.toUpperCase()} works with real 360° photos — switching to Real photos`), r.setSource('photos');
+    if (source === 'street') {
+      // Google's Street View can't be split into two eyes, so VR uses the real 360° photos or videos.
+      if (mode === 'vr' && (commons.photos.length || mine.length)) {
+        r.setSource(commons.photos.length ? 'photos' : 'mine');
+        flashNote('Headset mode uses real 360° photos — tap VR again to put your phone in the headset');
+      } else if (mode === 'vr') {
+        flashNote('No 360° photos here — opening the 360° video tour (use the YouTube app’s headset button for VR)');
+        openGuided();
+      } else {
+        flashNote('AR works with real 360° photos — switching to Real photos');
+        r.setSource('photos');
+      }
+      return;
+    }
     try {
+      const supported = mode === 'vr' ? await navigator.xr?.isSessionSupported('immersive-vr') : await navigator.xr?.isSessionSupported('immersive-ar');
+      if (!supported) throw new Error('none');
       const s = mode === 'vr' ? await xrStore.enterVR() : await xrStore.enterAR();
       if (!s) throw new Error();
     } catch {
-      flashNote(mode === 'vr' ? 'No VR headset found — open PriBha World in Meta Quest Browser or Vision Pro Safari.' : 'AR portal needs an ARCore phone in Chrome (Android).');
+      if (mode === 'vr') {
+        // no WebXR headset → phone-in-a-viewer stereo mode (Cardboard and similar headsets)
+        const err = await enterCardboard();
+        if (err) flashNote(err);
+      } else flashNote('AR portal needs an ARCore phone in Chrome (Android).');
     }
   };
   const cycleFilter = () => {
@@ -583,7 +618,7 @@ export function Explorer() {
       keys.current.add(k);
       const ctl = bus.ctl;
       if (e.repeat && !['KeyW', 'KeyS', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD'].includes(k)) return;
-      if (r.hideUi && (k === 'KeyP' || k === 'Enter')) return takePhoto();
+      if (r.hideUi && !r.cardboard && (k === 'KeyP' || k === 'Enter')) return takePhoto();
       switch (k) {
         case 'KeyW':
         case 'ArrowUp':
@@ -651,6 +686,7 @@ export function Explorer() {
           break;
         case 'Escape':
           if (shot) setShot(null);
+          else if (r.cardboard) exitCardboard();
           else if (r.hideUi) r.toggle('hideUi');
           else if (r.help) r.toggle('help');
           else if (r.panel) r.setPanel(r.panel);
@@ -706,7 +742,7 @@ export function Explorer() {
   const photo = list[Math.min(r.photoIndex, Math.max(0, list.length - 1))];
   const minePhoto = mine[Math.min(r.photoIndex, Math.max(0, mine.length - 1))];
   const peers = Object.values(social.peers).filter((p) => p.lat !== undefined) as { id: string; name: string; country: string; lat: number; lon: number }[];
-  const hud = r.hideUi ? 'hidden' : idle && !r.panel && !r.help ? 'opacity-0 pointer-events-none' : 'opacity-100';
+  const hud = r.hideUi ? 'hidden' : idle && !r.svEmbed && !r.panel && !r.help ? 'opacity-0 pointer-events-none' : 'opacity-100';
   const local = GUIDES[dest.local];
   const onJump = (lat: number, lon: number) => {
     if (source === 'street') {
@@ -790,7 +826,7 @@ export function Explorer() {
       {flash && <div className="pointer-events-none absolute inset-0 bg-white" />}
 
       {/* ===== HUD ===== */}
-      <div className={`pointer-events-none absolute inset-0 flex flex-col justify-between p-3 pt-[max(12px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))] transition-opacity duration-500 sm:p-4 ${hud}`}>
+      <div className={`pointer-events-none absolute inset-0 flex flex-col justify-between p-3 pt-[max(12px,env(safe-area-inset-top))] ${r.svEmbed && source === 'street' ? 'pb-[max(34px,env(safe-area-inset-bottom))] sm:pb-[34px]' : 'pb-[max(12px,env(safe-area-inset-bottom))]'} transition-opacity duration-500 sm:p-4 ${hud}`}>
         <div className="flex items-start justify-between gap-2">
           <div className="pointer-events-auto flex max-w-[min(64vw,400px)] flex-col gap-2">
             <div className="glass-dark rounded-2xl px-4 py-2.5">
@@ -870,7 +906,7 @@ export function Explorer() {
             <Btn onClick={() => void gyro()} label="Gyroscope (G)" active={r.gyro}>
               <I d="M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" s={18} />
             </Btn>
-            <Btn onClick={() => void xr('vr')} label="Enter VR (V)">
+            <Btn onClick={() => void xr('vr')} label="VR — headset or phone-in-viewer (V)">
               <span className="text-[11px] font-bold">VR</span>
             </Btn>
             <Btn onClick={() => void xr('ar')} label="AR portal (R)">
@@ -950,7 +986,7 @@ export function Explorer() {
       </div>
 
       {/* ===== photo mode ===== */}
-      {r.hideUi && !shot && (
+      {r.hideUi && !r.cardboard && !shot && (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 p-4 pb-[max(20px,env(safe-area-inset-bottom))]">
           {canFilter && (
             <div className="pointer-events-auto flex flex-wrap justify-center gap-1.5">

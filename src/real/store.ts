@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import type { FilterId } from '../engine/filters';
-import { useWorld } from '../state/store';
 
 export type Mode = 'street' | 'aerial';
 export type StreetSource = 'street' | 'photos' | 'mine';
@@ -42,6 +41,10 @@ interface ExplorerState {
   autoplay: boolean;
   step: number;
   geo: Geo | null;
+  /** Street View is showing Google's keyless embed (our keys can't steer it). */
+  svEmbed: boolean;
+  /** Phone-in-headset stereo mode (Google Cardboard style). */
+  cardboard: boolean;
   mirror: boolean;
   panel: null | 'local' | 'social' | 'audio';
   open: (destIndex?: number, mode?: Mode) => void;
@@ -53,7 +56,7 @@ interface ExplorerState {
   setFilter: (f: FilterId) => void;
   setGeo: (g: Geo) => void;
   setPanel: (p: ExplorerState['panel']) => void;
-  toggle: (k: 'gyro' | 'help' | 'hideUi' | 'captions' | 'autoplay' | 'mirror') => void;
+  toggle: (k: 'gyro' | 'help' | 'hideUi' | 'captions' | 'autoplay' | 'mirror' | 'cardboard') => void;
   advance: () => void;
 }
 
@@ -71,11 +74,13 @@ export const useReal = create<ExplorerState>((set) => ({
   autoplay: false,
   step: 0,
   geo: null,
+  svEmbed: false,
+  cardboard: false,
   mirror: false,
   panel: null,
   open: (destIndex = 0, mode = 'street') =>
-    set({ active: true, destIndex, mode, source: useWorld.getState().apiKey ? 'street' : 'photos', photoIndex: 0, autoplay: false, step: 0, hideUi: false }),
-  close: () => set({ active: false, autoplay: false, hideUi: false, panel: null }),
+    set({ active: true, destIndex, mode, source: 'street', photoIndex: 0, autoplay: false, step: 0, hideUi: false }),
+  close: () => set({ active: false, cardboard: false, autoplay: false, hideUi: false, panel: null }),
   setDest: (destIndex) => set({ destIndex, photoIndex: 0, autoplay: false, step: 0, geo: null }),
   setMode: (mode) => set({ mode, photoIndex: 0 }),
   setSource: (source) => set({ source, photoIndex: 0, autoplay: false }),

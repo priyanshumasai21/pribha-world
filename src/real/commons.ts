@@ -61,66 +61,83 @@ interface CommonsPage {
   }[];
 }
 
-async function query(lat: number, lon: number, radius: number, signal?: AbortSignal): Promise<RealPhoto[]> {
-  const params = new URLSearchParams({
-    action: 'query',
-    format: 'json',
-    origin: '*',
-    generator: 'geosearch',
-    ggscoord: `${lat}|${lon}`,
-    ggsradius: String(radius),
-    ggsnamespace: '6',
-    ggslimit: '400',
-    prop: 'imageinfo|coordinates',
-    iiprop: 'url|size|extmetadata',
-    iiurlwidth: '4096',
-    iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl|ImageDescription',
-  });
-  const res = await fetch(`${API}?${params}`, { signal });
+const isSphere = (w: number, h: number) => Math.abs(w / h - 2) <= 0.04 && w >= 3000;
+
+async function api<T>(params: Record<string, string>): Promise<T> {
+  const res = await fetch(`${API}?${new URLSearchParams({ action: 'query', format: 'json', origin: '*', ...params })}`);
   if (!res.ok) throw new Error(`Commons API ${res.status}`);
-  const json = (await res.json()) as { query?: { pages?: Record<string, CommonsPage> } };
-  const pages = Object.values(json.query?.pages ?? {});
+  return (await res.json()) as T;
+}
+type Pages = { query?: { pages?: Record<string, CommonsPage> } };
+
+/** Step 1: page ids of 2:1 photo spheres from a cheap size-only query. */
+async function sphereIds(gen: Record<string, string>): Promise<number[]> {
+  const json = await api<Pages>({ ...gen, prop: 'imageinfo', iiprop: 'size' });
+  return Object.values(json.query?.pages ?? {})
+    .filter((p) => p.imageinfo?.[0] && isSphere(p.imageinfo[0].width, p.imageinfo[0].height) && /\.(jpe?g|png|webp)$/i.test(p.title))
+    .map((p) => p.pageid);
+}
+
+/** Step 2: full details (url, licence, coordinates) for up to 50 ids at a time. */
+async function details(ids: number[], lat: number, lon: number): Promise<RealPhoto[]> {
   const out: RealPhoto[] = [];
-  for (const p of pages) {
-    const ii = p.imageinfo?.[0];
-    if (!ii) continue;
-    const ratio = ii.width / ii.height;
-    // full photo spheres only: 2:1 and big enough to look good on a sphere
-    if (Math.abs(ratio - 2) > 0.04 || ii.width < 3000) continue;
-    if (!/\.(jpe?g|png|webp)$/i.test(p.title)) continue;
-    const c = p.coordinates?.[0] ?? { lat, lon };
-    const m = ii.extmetadata ?? {};
-    out.push({
-      id: `commons-${p.pageid}`,
-      title: p.title.replace(/^File:/, '').replace(/\.[^.]+$/, ''),
-      url: ii.width > 4096 && ii.thumburl ? ii.thumburl : ii.url,
-      thumb: thumbOf(ii.url, 320),
-      width: ii.width,
-      height: ii.height,
-      lat: c.lat,
-      lon: c.lon,
-      distance: haversine(lat, lon, c.lat, c.lon),
-      artist: stripHtml(m.Artist?.value ?? 'Unknown photographer'),
-      license: stripHtml(m.LicenseShortName?.value ?? 'See file page'),
-      licenseUrl: m.LicenseUrl?.value ?? ii.descriptionurl,
-      pageUrl: ii.descriptionurl,
-      source: 'commons',
+  for (let i = 0; i < ids.length; i += 50) {
+    const json = await api<Pages>({
+      pageids: ids.slice(i, i + 50).join('|'),
+      prop: 'imageinfo|coordinates',
+      iiprop: 'url|size|extmetadata',
+      iiurlwidth: '4096',
+      iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl',
     });
+    for (const p of Object.values(json.query?.pages ?? {})) {
+      const ii = p.imageinfo?.[0];
+      if (!ii) continue;
+      const c = p.coordinates?.[0] ?? { lat, lon };
+      const m = ii.extmetadata ?? {};
+      out.push({
+        id: `commons-${p.pageid}`,
+        title: p.title.replace(/^File:/, '').replace(/\.[^.]+$/, ''),
+        url: ii.width > 4096 && ii.thumburl ? ii.thumburl : ii.url,
+        thumb: thumbOf(ii.url, 320),
+        width: ii.width,
+        height: ii.height,
+        lat: c.lat,
+        lon: c.lon,
+        distance: haversine(lat, lon, c.lat, c.lon),
+        artist: stripHtml(m.Artist?.value ?? 'Unknown photographer'),
+        license: stripHtml(m.LicenseShortName?.value ?? 'See file page'),
+        licenseUrl: m.LicenseUrl?.value ?? ii.descriptionurl,
+        pageUrl: ii.descriptionurl,
+        source: 'commons',
+      });
+    }
   }
-  return out.sort((a, b) => a.distance - b.distance);
+  return out;
 }
 
 const cache = new Map<string, Promise<RealPhoto[]>>();
 
-/** Photo spheres near a point: tries 1 km, widens to 5 km if nothing turns up. */
+/**
+ * Real photo spheres near a point. Geosearch only returns the 500 nearest files (mostly flat
+ * photos), so we also run full-text searches that rank 360° material: big files near the point,
+ * Mapillary 360° imports and files tagged with the Pano360 viewer template.
+ */
 export function photosNear(key: string, lat: number, lon: number): Promise<RealPhoto[]> {
   if (!cache.has(key)) {
     const p = (async () => {
-      const near = await query(lat, lon, 1000);
-      if (near.length >= 3) return near;
-      const wide = await query(lat, lon, 5000);
-      const seen = new Set(near.map((x) => x.id));
-      return [...near, ...wide.filter((x) => !seen.has(x.id))];
+      const search = (q: string) => ({ generator: 'search', gsrsearch: q, gsrnamespace: '6', gsrlimit: '500' });
+      const lists = await Promise.allSettled([
+        sphereIds({ generator: 'geosearch', ggscoord: `${lat}|${lon}`, ggsradius: '2000', ggsnamespace: '6', ggslimit: '500' }),
+        sphereIds(search(`filew:>2999 nearcoord:4km,${lat},${lon}`)),
+        sphereIds(search(`Mapillary nearcoord:6km,${lat},${lon}`)),
+        sphereIds(search(`hastemplate:Pano360 nearcoord:10km,${lat},${lon}`)),
+        sphereIds(search(`360 panorama nearcoord:10km,${lat},${lon}`)),
+      ]);
+      const ok = lists.filter((l): l is PromiseFulfilledResult<number[]> => l.status === 'fulfilled');
+      if (!ok.length) throw new Error('Commons unreachable');
+      const ids = [...new Set(ok.flatMap((l) => l.value))].slice(0, 150);
+      const photos = await details(ids, lat, lon);
+      return photos.filter((x) => x.distance < 12000).sort((a, b) => a.distance - b.distance);
     })();
     p.catch(() => cache.delete(key));
     cache.set(key, p);

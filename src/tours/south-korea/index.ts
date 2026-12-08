@@ -26,6 +26,9 @@ export const southKorea: Tour = {
         { label: 'Myeongdong-gil', lat: 37.5636, lon: 126.9858, heading: 180 },
         { label: 'Myeongdong 8-gil food street', lat: 37.5622, lon: 126.9853, heading: 90 },
         { label: 'Myeongdong Cathedral', lat: 37.5633, lon: 126.9873, heading: 100, pitch: 15 },
+        { label: 'Night-market stalls', lat: 37.5628, lon: 126.984, heading: 0 },
+        { label: 'Myeongdong Station exit 6', lat: 37.5609, lon: 126.9863, heading: 330 },
+        { label: 'Namdaemun Market', lat: 37.5592, lon: 126.9776, heading: 90 },
       ],
       landmarks: [
         { name: 'Myeongdong Cathedral', lat: 37.5633, lon: 126.9873 },
@@ -56,9 +59,12 @@ export const southKorea: Tour = {
       lon: 126.977,
       streetSpots: [
         { label: 'Gwanghwamun Square', lat: 37.5733, lon: 126.9769, heading: 0, pitch: 5 },
+        { label: 'Gwanghwamun Gate', lat: 37.5759, lon: 126.9768, heading: 0, pitch: 10 },
         { label: 'Geunjeongjeon courtyard', lat: 37.5781, lon: 126.977, heading: 0, pitch: 8 },
         { label: 'Gyeonghoeru pavilion', lat: 37.5797, lon: 126.9754, heading: 270 },
+        { label: 'Hyangwonjeong pavilion', lat: 37.5823, lon: 126.9772, heading: 0 },
         { label: 'Bukchon hanok alleys', lat: 37.5826, lon: 126.9849, heading: 200 },
+        { label: 'Bukchon Gahoe-dong lane', lat: 37.5822, lon: 126.9855, heading: 180 },
       ],
       landmarks: [
         { name: 'Gwanghwamun Gate', lat: 37.5759, lon: 126.9769 },
@@ -80,7 +86,10 @@ export const southKorea: Tour = {
       lon: 126.9343,
       streetSpots: [
         { label: 'Yeouido riverside promenade', lat: 37.5283, lon: 126.9335, heading: 60 },
+        { label: 'Yeouido Hangang Park', lat: 37.5269, lon: 126.9327, heading: 0 },
+        { label: 'Mapo Bridge riverside', lat: 37.5339, lon: 126.9405, heading: 90 },
         { label: 'Banpo Hangang Park', lat: 37.5111, lon: 126.9958, heading: 0 },
+        { label: 'Sebitseom floating islands', lat: 37.5115, lon: 126.9946, heading: 300 },
       ],
       landmarks: [
         { name: 'Banpo Bridge fountain', lat: 37.5155, lon: 126.996 },
@@ -101,6 +110,9 @@ export const southKorea: Tour = {
       lon: 126.9236,
       streetSpots: [
         { label: 'Hongdae walking street', lat: 37.5536, lon: 126.9227, heading: 0 },
+        { label: 'Hongdae busking playground', lat: 37.5507, lon: 126.9222, heading: 0 },
+        { label: 'Gyeongui Line Forest Park', lat: 37.56, lon: 126.9245, heading: 20 },
+        { label: 'Namsan cable car base', lat: 37.5576, lon: 126.9824, heading: 180, pitch: 10 },
         { label: 'N Seoul Tower plaza', lat: 37.5513, lon: 126.9879, heading: 60, pitch: 25 },
         { label: 'Namsan lookout', lat: 37.553, lon: 126.985, heading: 330 },
       ],
@@ -124,7 +136,10 @@ export const southKorea: Tour = {
       lon: 129.1604,
       streetSpots: [
         { label: 'Haeundae beachfront', lat: 35.1592, lon: 129.1601, heading: 170 },
+        { label: 'Haeundae Market', lat: 35.1621, lon: 129.1636, heading: 0 },
         { label: 'Mipo / Blueline Park', lat: 35.1586, lon: 129.1716, heading: 120 },
+        { label: 'Gwangalli Beach', lat: 35.1532, lon: 129.1187, heading: 120 },
+        { label: 'Jagalchi Fish Market', lat: 35.0967, lon: 129.0306, heading: 180 },
         { label: 'Gamcheon Culture Village', lat: 35.0975, lon: 129.0106, heading: 180 },
       ],
       landmarks: [
@@ -148,6 +163,9 @@ export const southKorea: Tour = {
       streetSpots: [
         { label: 'Seongsan Ilchulbong trail entrance', lat: 33.46, lon: 126.9371, heading: 90, pitch: 15 },
         { label: 'Gwangchigi Beach', lat: 33.4524, lon: 126.9278, heading: 60 },
+        { label: 'Seongsan haenyeo house', lat: 33.461, lon: 126.9405, heading: 90 },
+        { label: 'Seongsan Port (Udo ferry)', lat: 33.4741, lon: 126.9343, heading: 60 },
+        { label: 'Seopjikoji coast', lat: 33.4243, lon: 126.9307, heading: 150 },
       ],
       landmarks: [
         { name: 'Seongsan Ilchulbong', lat: 33.4581, lon: 126.9425 },
