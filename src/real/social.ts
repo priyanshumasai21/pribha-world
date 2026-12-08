@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { joinRoom, type Room } from 'trystero';
 import type { Look } from '../realtour/GuideCharacter';
-import { useProfile } from '../state/profile';
+import { shrinkPhoto, useProfile } from '../state/profile';
 import { haversine } from './commons';
 
 /**
@@ -15,6 +15,7 @@ export interface Traveler {
   name: string;
   country: string;
   look?: Look;
+  photo?: string;
   lat?: number;
   lon?: number;
   heading?: number | null;
@@ -34,7 +35,7 @@ export interface ChatMsg {
   mine?: boolean;
 }
 
-type Hello = { name: string; country: string; look: Look };
+type Hello = { name: string; country: string; look: Look; photo?: string };
 type Pos = { lat: number; lon: number; heading: number | null };
 type ChatPayload = { scope: 'global' | 'place'; text: string; name: string; country: string; at: number };
 type Signal = { kind: 'talk' | 'emote'; value: string | boolean };
@@ -66,9 +67,20 @@ let myPos: Pos | null = null;
 const audio = new Map<string, { el: HTMLAudioElement; gain: GainNode }>();
 let actx: AudioContext | null = null;
 
+/** A 96 px copy of your photo, shared with travelers you meet. */
+let smallPhoto = '';
+let smallFor = '';
+export async function preparePhoto() {
+  const full = useProfile.getState().photo;
+  if (full === smallFor) return;
+  smallFor = full;
+  smallPhoto = await shrinkPhoto(full);
+}
+const safePhoto = (x: unknown) => (typeof x === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x) && x.length < 24000 ? x : undefined);
+
 const me = (): Hello => {
   const p = useProfile.getState();
-  return { name: p.name.slice(0, 24) || 'Traveler', country: p.country, look: p.look };
+  return { name: p.name.slice(0, 24) || 'Traveler', country: p.country, look: p.look, photo: smallPhoto };
 };
 const patch = (id: string, t: Partial<Traveler>) =>
   !useSocial.getState().blocked[id] &&
@@ -117,6 +129,7 @@ export function blockPeer(id: string) {
 }
 
 export async function connect(destId: string) {
+  await preparePhoto();
   if (useProfile.getState().privateMode) {
     disconnectAll();
     useSocial.setState({ status: 'private', place: destId, peers: {} });
@@ -147,7 +160,7 @@ export async function connect(destId: string) {
     sendPos = sp;
     sendChatPlace = (d) => chat.send(d);
     sendSignal = (d) => signal.send(d);
-    hello.onMessage((d, ctx) => patch(ctx.peerId, { name: String(d.name).slice(0, 24), country: String(d.country).slice(0, 2), look: d.look }));
+    hello.onMessage((d, ctx) => patch(ctx.peerId, { name: String(d.name).slice(0, 24), country: String(d.country).slice(0, 2), look: d.look, photo: safePhoto(d.photo) }));
     pos.onMessage((d, ctx) => {
       patch(ctx.peerId, { lat: Number(d.lat), lon: Number(d.lon), heading: d.heading });
       updateGain(ctx.peerId);
@@ -223,7 +236,7 @@ export function sharePosition(p: Pos) {
 }
 
 export function reannounce() {
-  void sendHello?.(me());
+  void preparePhoto().then(() => sendHello?.(me()));
 }
 
 export function sendChat(scope: 'global' | 'place', text: string) {

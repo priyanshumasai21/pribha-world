@@ -8,6 +8,15 @@ import { loadYT, type YTPlayer } from '../realtour/yt';
  * Everything you see moving — people, cars, bikes, the river — is real.
  * The player is YouTube's official embed; all controls sit outside it.
  */
+type Pace = 'slow' | 'normal' | 'fast' | 'glide';
+const PACES: [Pace, string, number][] = [
+  ['slow', 'Slow stroll', 0.5],
+  ['normal', 'Normal walk', 1],
+  ['fast', 'Fast explorer', 1.5],
+  ['glide', 'Auto-glide tour', 1],
+];
+const rateOf = (p: Pace) => PACES.find((x) => x[0] === p)?.[2] ?? 1;
+
 export function WalkPlayer({ videoId, is360, onNext }: { videoId: string; is360: boolean; onNext?: () => void }) {
   const host = useRef<HTMLDivElement>(null);
   const player = useRef<YTPlayer | null>(null);
@@ -20,8 +29,13 @@ export function WalkPlayer({ videoId, is360, onNext }: { videoId: string; is360:
   const [yaw, setYaw] = useState(0);
   const [muted, setMuted] = useState(true);
   const [focusHint, setFocusHint] = useState(false);
+  const [pace, setPace] = useState<Pace>('normal');
   const autoRef = useRef(auto);
   autoRef.current = auto;
+  const paceRef = useRef(pace);
+  paceRef.current = pace;
+  const nextRef = useRef(onNext);
+  nextRef.current = onNext;
 
   /* ---------- player ---------- */
   useEffect(() => {
@@ -37,7 +51,7 @@ export function WalkPlayer({ videoId, is360, onNext }: { videoId: string; is360:
           videoId,
           width: '100%',
           height: '100%',
-          playerVars: { playsinline: 1, rel: 0, autoplay: 1, mute: 1, controls: 1, loop: 1, playlist: videoId, origin: location.origin },
+          playerVars: { playsinline: 1, rel: 0, autoplay: 1, mute: 1, controls: 1, origin: location.origin },
           events: {
             onReady: () => {
               if (!live) return;
@@ -45,6 +59,15 @@ export function WalkPlayer({ videoId, is360, onNext }: { videoId: string; is360:
               player.current?.playVideo();
               const sp = player.current?.getSphericalProperties() ?? {};
               view.current = { yaw: sp.yaw ?? 0, pitch: sp.pitch ?? 0, fov: sp.fov ?? 100 };
+            },
+            onStateChange: (e: { data: number }) => {
+              // end of this street: auto-glide moves on to the next one, otherwise walk it again
+              if (e.data !== 0) return;
+              if (paceRef.current === 'glide' && nextRef.current) nextRef.current();
+              else {
+                player.current?.seekTo(0, true);
+                player.current?.playVideo();
+              }
             },
             onError: (e: { data: number }) => setStatus(e.data === 101 || e.data === 150 || e.data === 100 ? 'embed-off' : 'ready'),
           },
@@ -70,7 +93,7 @@ export function WalkPlayer({ videoId, is360, onNext }: { videoId: string; is360:
       const v = { yaw: sp.yaw ?? view.current.yaw, pitch: sp.pitch ?? view.current.pitch, fov: sp.fov ?? view.current.fov };
       v.yaw = (((v.yaw + dYaw) % 360) + 360) % 360;
       v.pitch = Math.max(-85, Math.min(85, v.pitch + dPitch));
-      v.fov = Math.max(40, Math.min(120, v.fov + dFov));
+      v.fov = Math.max(30, Math.min(120, v.fov + dFov)); // ≈4× telescope at the narrow end
       view.current = v;
       player.current.setSphericalProperties(v);
       setYaw(Math.round(v.yaw));
@@ -83,6 +106,7 @@ export function WalkPlayer({ videoId, is360, onNext }: { videoId: string; is360:
     let last = performance.now();
     let backAcc = 0;
     let state: typeof moving = 'walk';
+    let curRate = 1;
     const tick = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
@@ -92,16 +116,18 @@ export function WalkPlayer({ videoId, is360, onNext }: { videoId: string; is360:
         const fwd = k.has('w') || k.has('arrowup');
         const back = k.has('s') || k.has('arrowdown');
         const run = k.has('shift');
-        let next: typeof moving = autoRef.current ? 'walk' : 'stop';
+        let next: typeof moving = autoRef.current || paceRef.current === 'glide' ? 'walk' : 'stop';
         if (fwd) next = run ? 'run' : 'walk';
         if (back) next = 'back';
-        if (next !== state) {
+        const wantRate = next === 'run' ? 2 : rateOf(paceRef.current);
+        if (next !== state || (next === 'walk' && wantRate !== curRate)) {
           state = next;
+          curRate = wantRate;
           setMoving(next);
           try {
             if (next === 'back' || next === 'stop') p.pauseVideo();
             else {
-              p.setPlaybackRate(next === 'run' ? 2 : 1);
+              p.setPlaybackRate(wantRate);
               p.playVideo();
             }
           } catch {
@@ -189,7 +215,7 @@ export function WalkPlayer({ videoId, is360, onNext }: { videoId: string; is360:
   };
 
   const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-  const label = { stop: 'Standing still', walk: 'Walking', run: 'Running ×2', back: 'Walking back' }[moving];
+  const label = { stop: 'Standing still', walk: pace === 'slow' ? 'Strolling' : pace === 'fast' ? 'Exploring fast' : pace === 'glide' ? 'Auto-gliding' : 'Walking', run: 'Running ×2', back: 'Walking back' }[moving];
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -224,9 +250,26 @@ export function WalkPlayer({ videoId, is360, onNext }: { videoId: string; is360:
           <button {...hold('shift')} className="h-9 touch-none rounded-lg bg-white/10 px-3 text-[13px] select-none">
             Hold to run ×2
           </button>
-          <button onClick={() => setAuto((a) => !a)} aria-pressed={auto} className={`h-9 rounded-lg px-3 text-[13px] ${auto ? 'bg-emerald-500/80 text-ink' : 'bg-white/10'}`}>
+          <button onClick={() => setAuto((a) => !a)} aria-pressed={auto || pace === 'glide'} className={`h-9 rounded-lg px-3 text-[13px] ${auto ? 'bg-emerald-500/80 text-ink' : 'bg-white/10'}`}>
             {auto ? 'Walking with the crowd' : 'Stopped'} (Space)
           </button>
+        </div>
+        <div role="radiogroup" aria-label="Walking pace" className="flex flex-wrap gap-1">
+          {PACES.map(([v, l]) => (
+            <button key={v} role="radio" aria-checked={pace === v} onClick={() => setPace(v)} className={`h-9 rounded-lg px-2.5 text-[12px] ${pace === v ? 'bg-white/90 text-ink' : 'bg-white/10'}`}>
+              {l}
+            </button>
+          ))}
+          {is360 && (
+            <>
+              <button {...hold('=')} aria-label="Zoom in (telescope)" className="h-9 w-9 touch-none rounded-lg bg-white/10 text-[16px] select-none">
+                ＋
+              </button>
+              <button {...hold('-')} aria-label="Zoom out" className="h-9 w-9 touch-none rounded-lg bg-white/10 text-[16px] select-none">
+                －
+              </button>
+            </>
+          )}
         </div>
         <div className="min-w-[180px] flex-1">
           <div className="flex items-center justify-between text-[12px] text-white/70">

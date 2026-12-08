@@ -110,7 +110,12 @@ export function LiveView() {
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <div className="relative flex min-h-0 flex-1 flex-col bg-black">
           {f && f.videoId && f.kind !== 'live' ? (
-            <WalkPlayer key={f.videoId} videoId={f.videoId} is360={f.kind === '360'} onNext={feeds.length > 1 ? () => setFeed((i) => (i + 1) % feeds.length) : undefined} />
+            <WalkPlayer key={f.videoId} videoId={f.videoId} is360={f.kind === '360'} onNext={() => {
+                // next real walk here; after the last one, glide on to the next destination
+                const later = feeds.findIndex((x, i) => i > feed && x.videoId && x.kind !== 'live');
+                if (later >= 0) setFeed(later);
+                else r.setDest((r.destIndex + 1) % DESTS.length);
+              }} />
           ) : f ? (
             <iframe
               key={feedUrl(f)}

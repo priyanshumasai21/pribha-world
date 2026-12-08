@@ -1,5 +1,6 @@
+import { TravelerPhoto } from '../ui/TravelerPhoto';
 import { useEffect, useRef, useState } from 'react';
-import { Figure, type FigureGesture } from '../realtour/GuideCharacter';
+import { type FigureGesture } from '../realtour/GuideCharacter';
 import { speak } from '../realtour/guide';
 import { flag, useProfile } from '../state/profile';
 import { sendEmote } from './social';
@@ -110,7 +111,9 @@ export function MirrorCam({ onToast }: { onToast: (ko: string, rom: string, en: 
         )}
         {cam !== 'on' && (
           <div className="absolute inset-x-0 bottom-0 flex justify-center">
-            <Figure look={hanbok ? { ...p.look, outfit: 'hanbok', primary: hanbok } : p.look} gesture={gesture} size={78} />
+            <div className="mb-3">
+              <TravelerPhoto photo={p.photo} name={p.name} size={86} gesture={gesture} hanbok={hanbok} rounded="xl" />
+            </div>
           </div>
         )}
         {cam === 'on' && gesture !== 'none' && (

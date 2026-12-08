@@ -1,9 +1,9 @@
+import { TravelerPhoto } from '../ui/TravelerPhoto';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FILTERS, FILTER_ORDER, type FilterId } from '../engine/filters';
 import { spatialAudio, type SoundCredit } from '../engine/spatialAudio';
 import { fetchWeather, koreaTime, liveFilter, type LiveWeather } from '../engine/weather';
 import { NARRATION, gemini } from '../realtour/guide';
-import { Figure } from '../realtour/GuideCharacter';
 import { useVideoTour } from '../realtour/store';
 import { GUIDES } from '../realtour/guide';
 import { usePanos } from '../state/panoramas';
@@ -136,7 +136,9 @@ function SocialPanel({ onClose }: { onClose: () => void }) {
         {s.status !== 'private' && peers.length === 0 && <p className="text-[13px] text-white/55">No one else is exploring here right now. Share your link with friends to walk together!</p>}
         {peers.map((p) => (
           <div key={p.id} className={`w-24 shrink-0 rounded-2xl bg-white/5 p-1.5 text-center ring-1 ${p.talking ? 'ring-emerald-400' : 'ring-white/10'}`}>
-            <div className="flex justify-center">{p.look && <Figure look={p.look} gesture={(p.gesture as never) ?? 'none'} size={44} />}</div>
+            <div className="flex justify-center py-1">
+              <TravelerPhoto photo={p.photo} name={p.name} size={44} gesture={p.gesture ?? 'none'} />
+            </div>
             <div className="truncate text-[12px]">
               {flag(p.country)} {p.name}
             </div>
@@ -754,7 +756,7 @@ export function Explorer() {
   const sv = jumpTo ? { lat: jumpTo.lat, lon: jumpTo.lon, heading: r.geo?.heading ?? 0, pitch: 0 } : (dest.streetSpots[spot] ?? dest.streetSpots[0]);
   const photo = list[Math.min(r.photoIndex, Math.max(0, list.length - 1))];
   const minePhoto = mine[Math.min(r.photoIndex, Math.max(0, mine.length - 1))];
-  const peers = Object.values(social.peers).filter((p) => p.lat !== undefined) as { id: string; name: string; country: string; lat: number; lon: number }[];
+  const peers = Object.values(social.peers).filter((p) => p.lat !== undefined) as { id: string; name: string; country: string; lat: number; lon: number; photo?: string }[];
   const hud = r.hideUi ? 'hidden' : idle && !r.svEmbed && !r.panel && !r.help ? 'opacity-0 pointer-events-none' : 'opacity-100';
   const local = GUIDES[dest.local];
   const onJump = (lat: number, lon: number) => {

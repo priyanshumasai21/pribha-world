@@ -8,6 +8,7 @@ export interface MapPeer {
   id: string;
   name: string;
   flag: string;
+  photo?: string;
   lat: number;
   lon: number;
 }
@@ -115,7 +116,7 @@ export function MiniMap({
     g.clearLayers();
     for (const p of peers)
       L.marker([p.lat, p.lon], {
-        icon: L.divIcon({ className: '', html: `<div style="font:600 11px system-ui;background:#0b1d26;color:#fff;border:2px solid #f0c05a;border-radius:999px;padding:1px 6px;white-space:nowrap;transform:translate(-50%,-50%)">${p.flag} ${p.name.replace(/[<>&"]/g, '')}</div>` }),
+        icon: L.divIcon({ className: '', html: `<div style="display:flex;align-items:center;gap:3px;font:600 11px system-ui;background:#0b1d26;color:#fff;border:2px solid #f0c05a;border-radius:999px;padding:1px 6px 1px 1px;white-space:nowrap;transform:translate(-50%,-50%)">${p.photo && /^data:image\/jpeg;base64,/.test(p.photo) ? `<img src="${p.photo}" alt="" style="width:18px;height:18px;border-radius:999px;object-fit:cover">` : ''}${p.flag} ${p.name.replace(/[<>&"]/g, '')}</div>` }),
       }).addTo(g);
   }, [peers]);
 

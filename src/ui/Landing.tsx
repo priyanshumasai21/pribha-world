@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { featuredPhotos, type RealPhoto } from '../real/commons';
 import { useReal } from '../real/store';
-import { Figure } from '../realtour/GuideCharacter';
+import { TravelerPhoto } from './TravelerPhoto';
 import { GUIDES } from '../realtour/guide';
 import { useVideoTour } from '../realtour/store';
 import { usePanos } from '../state/panoramas';
@@ -120,9 +120,7 @@ export function Landing() {
             Passport {Object.keys(profile.stamps).length}/{tour.destinations.length}
           </button>
           <button onClick={() => profile.openCreator(true)} className="glass flex h-12 items-center gap-2 rounded-full pl-1 pr-4 text-[14px]">
-            <span className="grid h-10 w-10 place-items-end overflow-hidden rounded-full bg-[#1b3a47]">
-              <Figure look={profile.look} size={30} />
-            </span>
+            <TravelerPhoto photo={profile.photo} name={profile.name} size={40} />
             {flag(profile.country)} {profile.name}
           </button>
           </div>
