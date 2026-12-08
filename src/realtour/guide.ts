@@ -240,24 +240,43 @@ export function offlineReply(text: string, place: PlaceKey, lang: Lang): Reply {
   };
 }
 
+/** Models to try in order; Google retires older ones for new keys, so we fall through to newer aliases. */
+const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest'];
+let goodModel: string | null = null;
+
+/** Calls Gemini generateContent, remembering the first model this key is allowed to use. */
+export async function gemini(key: string, body: unknown): Promise<string> {
+  const models = goodModel ? [goodModel] : GEMINI_MODELS;
+  let last = 'Gemini unavailable';
+  for (const m of models) {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (res.status === 404 || res.status === 400) {
+      last = `Gemini ${res.status}`;
+      continue;
+    }
+    if (!res.ok) throw new Error(`Gemini ${res.status}`);
+    goodModel = m;
+    const json = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+    return json.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+  }
+  throw new Error(last);
+}
+
 /** Gemini-powered reply. Falls back to the offline guide on any failure. */
 export async function aiReply(text: string, place: PlaceKey, lang: Lang, persona: Persona, key: string): Promise<Reply> {
   const langName = LANGS.find((l) => l.id === lang)?.label ?? 'English';
   const system = `You are ${persona.name} (${persona.nativeName}), ${persona.role}, walking beside a visitor through ${place} in South Korea on a 360° video tour.
 The visitor writes in any language. Always answer in natural South Korean (Hangul) using polite 존댓말 (-요 endings), 1–2 short sentences, friendly and specific to the place.
 Return ONLY JSON: {"korean": string, "romanization": string (Revised Romanization), "translation": string (translation of your Korean into ${langName}), "culture": string (1–2 sentences in ${langName} on cultural meaning, politeness level such as jondaetmal vs banmal, local customs or etiquette), "gesture": one of "bow","wave","heart","point","none"}`;
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: system }] },
-      contents: [{ role: 'user', parts: [{ text }] }],
-      generationConfig: { responseMimeType: 'application/json', temperature: 0.7 },
-    }),
+  const raw = await gemini(key, {
+    systemInstruction: { parts: [{ text: system }] },
+    contents: [{ role: 'user', parts: [{ text }] }],
+    generationConfig: { responseMimeType: 'application/json', temperature: 0.7 },
   });
-  if (!res.ok) throw new Error(`Gemini ${res.status}`);
-  const json = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
-  const raw = json.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
   const r = JSON.parse(raw) as Partial<Reply>;
   if (!r.korean) throw new Error('empty');
   return {

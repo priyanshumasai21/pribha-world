@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FILTERS, FILTER_ORDER, type FilterId } from '../engine/filters';
 import { spatialAudio, type SoundCredit } from '../engine/spatialAudio';
 import { fetchWeather, koreaTime, liveFilter, type LiveWeather } from '../engine/weather';
-import { NARRATION } from '../realtour/guide';
+import { NARRATION, gemini } from '../realtour/guide';
 import { Figure } from '../realtour/GuideCharacter';
 import { useVideoTour } from '../realtour/store';
 import { GUIDES } from '../realtour/guide';
@@ -112,13 +112,8 @@ function SocialPanel({ onClose }: { onClose: () => void }) {
     if (!geminiKey) return setTr((t) => ({ ...t, [id]: 'Add a Gemini key in the guide settings to translate.' }));
     try {
       const target = to === 'ko' ? 'Korean (Hangul, then romanization in brackets)' : lang === 'hi' ? 'Hindi' : lang === 'es' ? 'Spanish' : lang === 'fr' ? 'French' : lang === 'ja' ? 'Japanese' : 'English';
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: `Translate into ${target}. Reply with the translation only:\n\n${text}` }] }] }),
-      });
-      const j = (await r.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
-      setTr((t) => ({ ...t, [id]: j.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ?? '…' }));
+      const out = await gemini(geminiKey, { contents: [{ role: 'user', parts: [{ text: `Translate into ${target}. Reply with the translation only:\n\n${text}` }] }] });
+      setTr((t) => ({ ...t, [id]: out.trim() || '…' }));
     } catch {
       setTr((t) => ({ ...t, [id]: 'Translation failed.' }));
     }
