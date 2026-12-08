@@ -25,7 +25,7 @@ export function NoWebGL({ onClose, compact }: { onClose?: () => void; compact?: 
         <p className="mt-2 text-[14px] leading-relaxed text-white/75">
           Your browser has WebGL turned off. In Chrome, open <b>Settings → System</b>, turn on <b>Use graphics acceleration when available</b>, then relaunch Chrome.
         </p>
-        <p className="mt-2 text-[13px] text-white/55">Street View, Live · Relax, guided 360° videos and the AI locals work without it.</p>
+        <p className="mt-2 text-[13px] text-white/55">Street View, Live · Walk, guided 360° videos and the AI locals work without it.</p>
         {onClose && (
           <button onClick={onClose} className="mt-4 h-11 rounded-xl bg-white/90 px-4 font-medium text-ink">
             Close

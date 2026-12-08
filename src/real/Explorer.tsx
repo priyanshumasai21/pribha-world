@@ -861,7 +861,7 @@ export function Explorer() {
                   ['street', 'Street walk'],
                   ['guided', 'Guided tour'],
                   ['aerial', 'Aerial 360°'],
-                  ['live', 'Live · Relax'],
+                  ['live', 'Live · Walk'],
                 ] as const
               ).map(([m, l]) => (
                 <button

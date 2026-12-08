@@ -5,6 +5,7 @@ import { koreaTime } from '../engine/weather';
 import { useVideoTour } from '../realtour/store';
 import { LogoMark } from '../ui/Logo';
 import { LocalDrawer } from './LocalDrawer';
+import { WalkPlayer } from './WalkPlayer';
 import { useReal } from './store';
 
 const DESTS = southKorea.destinations;
@@ -63,7 +64,7 @@ export function LiveView() {
     ['street', 'Street walk'],
     ['guided', 'Guided 360°'],
     ['aerial', 'Aerial'],
-    ['live', 'Live · Relax'],
+    ['live', 'Live · Walk'],
   ];
 
   return (
@@ -107,8 +108,10 @@ export function LiveView() {
 
       {/* player + side panel */}
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <div className="relative min-h-0 flex-1 bg-black">
-          {f ? (
+        <div className="relative flex min-h-0 flex-1 flex-col bg-black">
+          {f && f.videoId && f.kind !== 'live' ? (
+            <WalkPlayer key={f.videoId} videoId={f.videoId} is360={f.kind === '360'} onNext={feeds.length > 1 ? () => setFeed((i) => (i + 1) % feeds.length) : undefined} />
+          ) : f ? (
             <iframe
               key={feedUrl(f)}
               title={`${f.label} — ${f.by}`}

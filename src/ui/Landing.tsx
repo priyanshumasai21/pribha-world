@@ -192,7 +192,7 @@ export function Landing() {
                         Street walk
                       </button>
                       <button onClick={() => openExplorer(i, 'live')} className="h-10 rounded-xl bg-white/90 text-[13px] font-medium text-ink">
-                        Live · Relax
+                        Live · Walk
                       </button>
                       <button onClick={() => (useReal.getState().open(i, 'street'), openVideo(d.videos[0]))} className="h-10 rounded-xl bg-white/15 text-[13px]">
                         Guided 360° / VR
