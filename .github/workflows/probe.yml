@@ -16,8 +16,15 @@ jobs:
           curl -sSI -H "Origin: https://priyanshumasai21.github.io" "https://api.panoramax.xyz/api/search?bbox=126.97,37.57,126.99,37.59&limit=1" | grep -i "access-control\|^HTTP" > out/cors.txt || true
           python3 - <<'PY'
           import json, urllib.request, urllib.parse
+          import time
           def get(u):
-            return json.load(urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'PriBhaWorld-probe/1.0'}),timeout=40))
+            for a in range(5):
+              try:
+                time.sleep(3)
+                return json.load(urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'PriBhaWorld-probe/1.0'}),timeout=40))
+              except Exception as e:
+                print('retry',e); time.sleep(10*(a+1))
+            return {}
           D={'myeongdong':(37.5636,126.9826),'gyeongbokgung':(37.5796,126.977),'bukchon':(37.5826,126.9836),'yeouido':(37.5283,126.9335),'banpo':(37.5111,126.9958),'hongdae':(37.5536,126.9227),'namsan':(37.5512,126.9882),'haeundae':(35.1587,129.1604),'gamcheon':(35.0975,129.0106),'seongsan':(33.4589,126.9425),'jeju-olle':(33.4524,126.9278)}
           out={}
           first=None
@@ -37,6 +44,7 @@ jobs:
             eq=[(x['title'],x.get('coordinates',[{}])[0].get('lat'),x.get('coordinates',[{}])[0].get('lon')) for x in pg if x.get('imageinfo') and x['imageinfo'][0]['width']>=3000 and abs(x['imageinfo'][0]['width']/x['imageinfo'][0]['height']-2)<0.03]
             com[q]=eq
           json.dump(com,open('out/commons2.json','w'),indent=1,ensure_ascii=False)
+          print(json.dumps(out)); print(json.dumps(first)[:3000]); [print('COM',k,len(v),v[:8]) for k,v in com.items()]
           PY
           rm -f out/body.html
       - name: Save results
