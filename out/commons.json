@@ -1,0 +1,65 @@
+{
+ "myeongdong": {
+  "total": 500,
+  "equirect": 2,
+  "sample": [
+   "File:2014 CCF Night 08 (14936598609).jpg",
+   "File:Korea Pope Francis Myeongdong 02 (14768822967).jpg"
+  ]
+ },
+ "gyeongbokgung": {
+  "total": 500,
+  "equirect": 1,
+  "sample": [
+   "File:Panoramic view of Hyangwonjeong Pavilion in its pond at Gyeongbokgung Palace with blue sky in Seoul.jpg"
+  ]
+ },
+ "bukchon": {
+  "total": 500,
+  "equirect": 1,
+  "sample": [
+   "File:Panoramic view of Hyangwonjeong Pavilion in its pond at Gyeongbokgung Palace with blue sky in Seoul.jpg"
+  ]
+ },
+ "yeouido": {
+  "total": 500,
+  "equirect": 1,
+  "sample": [
+   "File:Hyundai IONIQ 6 CE Gravity Gold Matte (3) (cropped).jpg"
+  ]
+ },
+ "banpo": {
+  "total": 500,
+  "equirect": 1,
+  "sample": [
+   "File:Hanssem Kitchen 20141204 01 (15941101541).jpg"
+  ]
+ },
+ "hongdae": {
+  "total": 500,
+  "equirect": 1,
+  "sample": [
+   "File:John Linton MD 02 (16039746892).jpg"
+  ]
+ },
+ "namsan": {
+  "total": 500,
+  "equirect": 0,
+  "sample": []
+ },
+ "haeundae": {
+  "total": 500,
+  "equirect": 0,
+  "sample": []
+ },
+ "gamcheon": {
+  "total": 500,
+  "equirect": 0,
+  "sample": []
+ },
+ "seongsan": {
+  "total": 191,
+  "equirect": 0,
+  "sample": []
+ }
+}

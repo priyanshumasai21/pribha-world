@@ -1,0 +1,32 @@
+=== https://maps.google.com/maps?layer=c&cbll=37.5636,126.9826&cbp=12,0,0,0,0&output=svembed
+HTTP/2 301 
+location: https://www.google.com/maps/embed?origin=mfe&pb=!6m6!1m5!2m2!1d37.5636!2d126.9826!4f-0!5f1
+x-frame-options: SAMEORIGIN
+HTTP/2 200 
+content-security-policy: object-src 'none';base-uri 'self';script-src 'nonce-BLSAIE7h73O0dGR8TyKejA' 'strict-dynamic' 'report-sample' 'unsafe-eval' 'unsafe-inline' https: http:;report-uri https://csp.withgoogle.com/csp/geo-maps-api/1
+size 1346
+      1 initEmbed
+=== https://www.google.com/maps?layer=c&cbll=37.5636,126.9826&cbp=12,0,0,0,0&output=svembed
+HTTP/2 301 
+location: https://www.google.com/maps/embed?origin=mfe&pb=!6m6!1m5!2m2!1d37.5636!2d126.9826!4f-0!5f1
+x-frame-options: SAMEORIGIN
+HTTP/2 200 
+content-security-policy: object-src 'none';base-uri 'self';script-src 'nonce-n0O53w1iNDG_pJjMFFlW_w' 'strict-dynamic' 'report-sample' 'unsafe-eval' 'unsafe-inline' https: http:;report-uri https://csp.withgoogle.com/csp/geo-maps-api/1
+size 1346
+      1 initEmbed
+=== https://maps.google.com/maps?q=37.5636,126.9826&layer=c&cbll=37.5636,126.9826&output=svembed
+HTTP/2 301 
+location: https://www.google.com/maps/embed?origin=mfe&pb=!1m2!2m1!1s37.5636,126.9826
+x-frame-options: SAMEORIGIN
+HTTP/2 200 
+content-security-policy: object-src 'none';base-uri 'self';script-src 'nonce-ul-YJPiJ7XLqxqAwC3cAiw' 'strict-dynamic' 'report-sample' 'unsafe-eval' 'unsafe-inline' https: http:;report-uri https://csp.withgoogle.com/csp/geo-maps-api/1
+size 2250
+      1 initEmbed
+=== https://maps.google.com/maps?q=37.5636,126.9826&z=17&output=embed
+HTTP/2 301 
+location: https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s37.5636,126.9826!6i17
+x-frame-options: SAMEORIGIN
+HTTP/2 200 
+content-security-policy: object-src 'none';base-uri 'self';script-src 'nonce-tY99uhnLa3B5O97c92Gulw' 'strict-dynamic' 'report-sample' 'unsafe-eval' 'unsafe-inline' https: http:;report-uri https://csp.withgoogle.com/csp/geo-maps-api/1
+size 2248
+      1 initEmbed
