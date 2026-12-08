@@ -1,0 +1,3 @@
+HTTP/1.1 405 Method Not Allowed
+vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers
+access-control-allow-origin: https://priyanshumasai21.github.io

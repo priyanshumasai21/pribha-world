@@ -1,0 +1,183 @@
+{
+ "id": "e3331d47-6094-4a1e-9b95-2a7e36726d77",
+ "bbox": [
+  126.977337694,
+  37.570113083,
+  126.977337694,
+  37.570113083
+ ],
+ "type": "Feature",
+ "links": [
+  {
+   "rel": "license",
+   "href": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "title": "License for this object (CC-BY-SA-4.0)"
+  },
+  {
+   "rel": "self",
+   "href": "https://api.panoramax.xyz/api/collections/86af9b28-712c-416d-926b-0ee79615836e/items/e3331d47-6094-4a1e-9b95-2a7e36726d77",
+   "type": "application/geo+json"
+  },
+  {
+   "rel": "collection",
+   "href": "https://api.panoramax.xyz/api/collections/86af9b28-712c-416d-926b-0ee79615836e",
+   "type": "application/json"
+  },
+  {
+   "rel": "parent",
+   "href": "https://api.panoramax.xyz/api/collections/86af9b28-712c-416d-926b-0ee79615836e",
+   "type": "application/json"
+  },
+  {
+   "rel": "root",
+   "href": "https://api.panoramax.xyz/api",
+   "type": "application/json",
+   "title": "Instance catalog"
+  },
+  {
+   "rel": "via",
+   "href": "https://panoramax.openstreetmap.fr",
+   "type": "application/json",
+   "title": "Link to the original instance",
+   "instance_name": "osm-fr"
+  }
+ ],
+ "assets": {
+  "hd": {
+   "href": "https://panoramax.openstreetmap.fr/images/e3/33/1d/47/6094-4a1e-9b95-2a7e36726d77.jpg",
+   "type": "image/jpeg",
+   "roles": [
+    "data"
+   ],
+   "title": "HD picture",
+   "description": "Highest resolution available of this picture"
+  },
+  "sd": {
+   "href": "https://panoramax.openstreetmap.fr/derivates/e3/33/1d/47/6094-4a1e-9b95-2a7e36726d77/sd.jpg",
+   "type": "image/jpeg",
+   "roles": [
+    "visual"
+   ],
+   "title": "SD picture",
+   "description": "Picture in standard definition (fixed width of 2048px)"
+  },
+  "thumb": {
+   "href": "https://panoramax.openstreetmap.fr/derivates/e3/33/1d/47/6094-4a1e-9b95-2a7e36726d77/thumb.jpg",
+   "type": "image/jpeg",
+   "roles": [
+    "thumbnail"
+   ],
+   "title": "Thumbnail",
+   "description": "Picture in low definition (fixed width of 500px)"
+  }
+ },
+ "geometry": {
+  "type": "Point",
+  "coordinates": [
+   126.977337694,
+   37.570113083
+  ]
+ },
+ "providers": [
+  {
+   "id": "ead178f9-3356-4a6a-be5e-035f844d9019",
+   "name": "Tehdastehdas",
+   "roles": [
+    "producer"
+   ]
+  }
+ ],
+ "collection": "86af9b28-712c-416d-926b-0ee79615836e",
+ "properties": {
+  "exif": {
+   "Exif.Image.Make": "LG Electronics",
+   "Exif.Image.Model": "LG-H870",
+   "Exif.Photo.Flash": "16",
+   "Exif.Image.GPSTag": "5938",
+   "Exif.Image.ExifTag": "193",
+   "Exif.Photo.FNumber": "180/100",
+   "Exif.Image.DateTime": "2019:09:05 10:20:27",
+   "Exif.Photo.SceneType": "1",
+   "Exif.Photo.ColorSpace": "1",
+   "Exif.Photo.SubSecTime": "202950",
+   "Exif.Image.Orientation": "1",
+   "Exif.Image.XResolution": "72/1",
+   "Exif.Image.YResolution": "72/1",
+   "Exif.Photo.ExifVersion": "48 50 50 48",
+   "Exif.Photo.FocalLength": "4100/1000",
+   "Exif.Photo.UserComment": ",3,-3 FN=0 FB = 0 outdoor = 1 ISO = 50.000000 exp=3.846154 return = 0   AC Bscale(1.3) Dscale(1.3) enhenced_level(0) isOutdoor(0) result(1)  FM0 CR1.04 FC111111111: bfalic 1211X:zzzzzH87020jzzzzzz0 b ab5305c04385f04224503ea1040 c301903a6  0  0296  4285  0  0  0  0 0 0 0 028591c081a8  16f 026e91a78171  16f 025791d481a2  16f 024091de81bb  16f 022991af8196  16f 0241917e8168  26f 024c91ae8195  270 025791c481b0  270 026291d981bb  270 026d91e181be  270 026291e081b8  370 02a19511b 2194d1a 01d 023 016 01d2e2c2f3125242c2a11101715 c a f1016161715 d b16151c1c201e10111a18 c c e f1a1a d f10 c171e16131c27 b a1514 c d1415138f1388138813881388138813881388138813881388138813881388138813881388138813881388138e13881388138813881388138813881396138813881388138813881388138815c813881388138815df13881388138815df138813881388160d138813881388160d138813881388160d1388138813881389138813881388138813881388138815d4138813881388160d1388138813881389138813881388138813881388138813931388138813881388138813881388138813881388138813b713881388138813881388138813881388138813881388138813881388138813881388138813881388138813881388138813881388138813881388138813881388138813881388138813881388138813881388138813881388138813881388",
+   "Exif.Photo.ExposureMode": "0",
+   "Exif.Photo.ExposureTime": "1/546",
+   "Exif.Photo.MeteringMode": "2",
+   "Exif.Photo.WhiteBalance": "0",
+   "Exif.GPSInfo.GPSAltitude": "156000/1000",
+   "Exif.GPSInfo.GPSLatitude": "37/1 34/1 124071/10000",
+   "Exif.Photo.SensingMethod": "2",
+   "Exif.GPSInfo.GPSDateStamp": "2019:09:05",
+   "Exif.GPSInfo.GPSLongitude": "126/1 58/1 384157/10000",
+   "Exif.GPSInfo.GPSTimeStamp": "1/1 20/1 25/1",
+   "Exif.Image.ResolutionUnit": "2",
+   "Exif.Photo.BrightnessValue": "0/100",
+   "Exif.Photo.ExposureProgram": "0",
+   "Exif.Photo.FlashpixVersion": "48 49 48 48",
+   "Exif.Photo.ISOSpeedRatings": "50",
+   "Exif.Photo.PixelXDimension": "4160",
+   "Exif.Photo.PixelYDimension": "3120",
+   "Exif.Thumbnail.Compression": "6",
+   "Exif.Thumbnail.Orientation": "1",
+   "Exif.Thumbnail.XResolution": "72/1",
+   "Exif.Thumbnail.YResolution": "72/1",
+   "Exif.GPSInfo.GPSAltitudeRef": "0",
+   "Exif.GPSInfo.GPSLatitudeRef": "N",
+   "Exif.Image.YCbCrPositioning": "1",
+   "Exif.Photo.DateTimeOriginal": "2019:09:05 10:20:27",
+   "Exif.Photo.DigitalZoomRatio": "100/100",
+   "Exif.Photo.SceneCaptureType": "0",
+   "Exif.GPSInfo.GPSLongitudeRef": "E",
+   "Exif.Photo.DateTimeDigitized": "2019:09:05 10:20:27",
+   "Exif.Photo.ExposureBiasValue": "0/6",
+   "Exif.Photo.ShutterSpeedValue": "8000/1000",
+   "Exif.Photo.SubSecTimeOriginal": "202950",
+   "Exif.Thumbnail.ResolutionUnit": "2",
+   "Exif.Iop.InteroperabilityIndex": "R98",
+   "Exif.Photo.InteroperabilityTag": "5908",
+   "Exif.Photo.SubSecTimeDigitized": "202950",
+   "Exif.Iop.InteroperabilityVersion": "48 49 48 48",
+   "Exif.Photo.ComponentsConfiguration": "1 2 3 0",
+   "Exif.Thumbnail.JPEGInterchangeFormat": "6237",
+   "Exif.Thumbnail.JPEGInterchangeFormatLength": "18398"
+  },
+  "created": "2025-03-19T13:55:14.519730+00:00",
+  "license": "CC-BY-SA-4.0",
+  "updated": "2025-06-03T03:02:44.485815+00:00",
+  "datetime": "2019-09-05T01:20:27.202950+00:00",
+  "semantics": [],
+  "collection": {
+   "semantics": []
+  },
+  "datetimetz": "2019-09-05T01:20:27.202950+00:00",
+  "annotations": [],
+  "geovisio:image": "https://panoramax.openstreetmap.fr/images/e3/33/1d/47/6094-4a1e-9b95-2a7e36726d77.jpg",
+  "geovisio:status": "ready",
+  "geovisio:producer": "Tehdastehdas",
+  "geovisio:thumbnail": "https://panoramax.openstreetmap.fr/derivates/e3/33/1d/47/6094-4a1e-9b95-2a7e36726d77/thumb.jpg",
+  "original_file:name": "20190905_102027_HDR.jpg",
+  "original_file:size": 6891934,
+  "geovisio:visibility": "anyone",
+  "pers:interior_orientation": {
+   "camera_model": "LG-H870",
+   "focal_length": 4.1,
+   "camera_manufacturer": "LG Electronics",
+   "sensor_array_dimensions": [
+    4160,
+    3120
+   ]
+  },
+  "geovisio:rank_in_collection": 1
+ },
+ "stac_version": "1.0.0",
+ "stac_extensions": [
+  "https://stac-extensions.github.io/view/v1.0.0/schema.json",
+  "https://stac-extensions.github.io/perspective-imagery/v1.0.0/schema.json"
+ ]
+}
