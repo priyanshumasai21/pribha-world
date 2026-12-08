@@ -11,17 +11,50 @@ import { TOURS } from '../tours/registry';
  */
 
 let mapsPromise: Promise<typeof google.maps> | null = null;
-let authFailed = false;
+const FAIL_KEY = 'pribha.mapsKeyFailed';
+let authFailed = (() => {
+  try {
+    return sessionStorage.getItem(FAIL_KEY) === '1';
+  } catch {
+    return false;
+  }
+})();
 export const mapsAuthFailed = () => authFailed;
+
+function markFailed() {
+  if (authFailed) return;
+  authFailed = true;
+  try {
+    sessionStorage.setItem(FAIL_KEY, '1');
+  } catch {
+    /* ignore */
+  }
+  window.dispatchEvent(new Event('pribha-maps-auth'));
+}
+
+/**
+ * Google reports some key problems (billing not enabled, API not activated, referrer not allowed)
+ * only as console errors, without calling gm_authFailure. Watch for them so the site can switch
+ * to Google's keyless Street View embed instead of showing a broken, darkened panorama.
+ */
+let watching = false;
+function watchMapsErrors() {
+  if (watching) return;
+  watching = true;
+  const orig = console.error.bind(console);
+  console.error = (...args: unknown[]) => {
+    const text = args.map(String).join(' ');
+    if (/maps\.googleapis|Google Maps|MapError|enable Billing/i.test(text) && /Billing|MapError|API key|not authorized|ApiNotActivated|RefererNotAllowed|InvalidKey/i.test(text)) markFailed();
+    orig(...args);
+  };
+}
 
 export function loadMaps(key: string): Promise<typeof google.maps> {
   if (mapsPromise) return mapsPromise;
   mapsPromise = new Promise((resolve, reject) => {
     const w = window as unknown as Record<string, unknown>;
-    w.gm_authFailure = () => {
-      authFailed = true;
-      window.dispatchEvent(new Event('pribha-maps-auth'));
-    };
+    watchMapsErrors();
+    w.gm_authFailure = markFailed;
     w.__pribhaMapsReady = () => resolve(google.maps);
     const s = document.createElement('script');
     s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly&loading=async&callback=__pribhaMapsReady`;

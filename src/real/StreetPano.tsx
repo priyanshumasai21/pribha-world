@@ -181,8 +181,8 @@ function StreetEmbed({ lat, lon, heading, pitch = 0 }: { lat: number; lon: numbe
  */
 export function StreetPano(props: { lat: number; lon: number; heading: number; pitch?: number; onFail: (msg: string) => void }) {
   const apiKey = useWorld((s) => s.apiKey);
-  const [embed, setEmbed] = useState(!apiKey);
-  useEffect(() => setEmbed(!apiKey), [apiKey]);
+  const [embed, setEmbed] = useState(!apiKey || mapsAuthFailed());
+  useEffect(() => setEmbed(!apiKey || mapsAuthFailed()), [apiKey]);
   if (embed) return <StreetEmbed {...props} />;
   return <StreetPanoApi {...props} onFail={() => setEmbed(true)} />;
 }
